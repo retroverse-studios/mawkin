@@ -22,6 +22,8 @@ M marks Michael's. The rest were proposed by the model. Only the ones under "Agr
 - Your eyelids come down as your eyes sting, and your heart beats faster.
 - It only takes you in the dark. Shut your eyes with it beside you and you hear its breath first, and less of it each time.
 
+- **It needs the sound on,** and says so (M, 2026-12-24). No signs on the screen to stand in for it.
+
 ## The rule to test
 
 Hold fire: your eyes are open. You see the field, and what you see can't move. Your eyes sting, so you can't hold for ever. Let go: the screen is black, the recordings play, and it can move.
@@ -53,7 +55,6 @@ All of this now runs together in the test cartridge.
 - GAME OVER appears, once, and you can still hear breathing.
 
 - Once you have the key it clinks in your own pocket as you walk, and the mawkin hears it.
-- A sign on the screen for the key's clink, for playing with the sound off. There is none yet, so the game can't be played well muted.
 
 ## Turned down or doubted
 

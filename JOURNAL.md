@@ -38,4 +38,6 @@ What was asked, what came back, what was turned down and why, in the order it ha
 
 **The model's mistakes.** It had said it knew of no other game where you see or hear but never both. A better search found *Close Your Eyes* and *The Midnight Walk*, where you shut your eyes to hear a monster. `PRIOR-ART.md` has them now, with *SCP – Containment Breach*. No part of the main rule is new. What was not found elsewhere is the parts together, with the key and the odd one out.
 
-**Waiting on.** Michael to play it with the lights off, and say whether it is scary.
+**It needs sound.** Michael wants the sounds to be real recordings, and decided: "Okay to say can't play without sound."
+
+**Waiting on.** Michael to play it with the lights off, and say whether it is scary. And recordings.

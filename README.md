@@ -14,6 +14,8 @@ So listen first. Stand in the dark for a moment, and the key clinks in the wind.
 
 ## Play it
 
+**You need the sound on.** What you hear in the dark is how you find the key and stay alive.
+
 `make run` builds it and opens Stella. The stick is the arrow keys and fire is the space bar.
 
 | | |
