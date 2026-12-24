@@ -54,6 +54,24 @@ What was asked, what came back, what was turned down and why, in the order it ha
 
 **Waiting on.** Michael to play it with the lights off, and say whether it is scary. And recordings.
 
+## 2026-12-24: the corn
+
+**More places.** Michael asked what was next: "Are there different levels, more scarecrows, different fields etc?" There was one field. The model proposed places with a new rule each: the corn, an orchard with two mawkins, and the inside of the house. Michael: "Yes, build the Corn as the second place."
+
+**Why the corn comes after the house.** Getting indoors was the end. Now a footstep follows YOU GOT IN, the same room comes back with the lamp out and the door open, and there is something standing in it: SO DID IT. You go out the back.
+
+**Drawn the other way round.** In the field the scarecrows are black shapes on grey mist. In the first corn they were lost among the stalks. Now the corn is a thick gold wall and a scarecrow is a hole cut out of it. Its eyes are holes in the hole, so the corn shows through and they shine.
+
+**Does listening pay there?** Two pretend players, 10 games each, who know only what they have seen. The one who never listens never got through. The one who listens got through 7 times. In the field, 12 games each, it was 8 and 12.
+
+**Mistakes on the way.** The new code made one TV frame a line too long each time the game went back to the title: 77 processor cycles where a line has 76. The checks caught it, and it took three tries to be rid of it.
+
+**It fits.** The cartridge is still 128K, with 2K empty. The next place won't fit.
+
+**The trailer** was filmed before the corn. Its plan looks for the mawkin as the last of the five, and it is now the first, so the plan needs a change before it can be filmed again.
+
+**Waiting on.** Michael to play the corn, before it goes on the page.
+
 ## 2026-12-24: a song
 
 *While I Can See You*, a dark lullaby, is on the page, with a **Listen to the song** button near the top. Generative AI models wrote the words from this project's own documents and made the music and singing, and Michael picked it by ear from three takes. It belongs to [Third Voice](https://third-voice.retroverse.studio/). It is not on the cartridge.

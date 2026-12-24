@@ -12,7 +12,9 @@ One of the five is the mawkin. The key to the farmhouse is in another one's pock
 
 So listen first. Stand in the dark for a moment, and the key clinks in the wind. The louder it is, the nearer you are.
 
-**Status, 2026-12-24:** a first test cartridge, 128K, with no extra chips. The sounds in it are stand-ins made by arithmetic, until there are real recordings.
+Behind the farmhouse is **the corn**, the second place. It is taller than you are: you see one square ahead, there are seven scarecrows, and what walked in the field rustles here.
+
+**Status, 2026-12-24:** a test cartridge with two places, 128K, with no extra chips. The corn is new, and is in the source but not yet in the ROM on the web page or in `downloads/`. The sounds in it are stand-ins made by arithmetic, until there are real recordings.
 
 ![What you can see from nine places in the field](docs/field.png)
 
@@ -29,20 +31,21 @@ It plays [in your browser](https://mawkin.retroverse.studio/#play), or load [`do
 | Left, right | Turn, with your eyes open |
 | Up, down | A step forward, or back while still looking ahead |
 | Up, against a scarecrow | Search it |
-| Up, at the farmhouse door | Go in, if you have the key |
-| RESET (F2 in Stella) | Back to the title |
+| Up, at the farmhouse door or the gate | Go through, if you have the key |
+| Left, right or SELECT (F1 in Stella), on the title | Start in the field or in the corn |
+| RESET (F2 in Stella) | Back to the title, and the field |
 
-It never moves while you can see it. The mist drifts in and out, and means nothing. North is the farmhouse, east the church, south the telegraph poles, west the dead tree.
+It never moves while you can see it. The mist drifts in and out, and means nothing. In the field, north is the farmhouse, east the church, south the telegraph poles, west the dead tree. Over the corn, north is the wind pump by the gate and south is the farmhouse.
 
 ## Use your own recordings
 
-Put a `.wav` in `sounds/` in place of one of these, with the same name, and run `make`: `step-near`, `step-mid`, `step-far`, `breath`, `rustle`, `key` (when you find it), and `clink-1` to `clink-4` (the key in the wind, from beside you to far off). Anything up to a second and a half is fine. Bold, close-up sounds come out best, as the console has 16 levels of loudness and about 7,860 samples a second.
+Put a `.wav` in `sounds/` in place of one of these, with the same name, and run `make`: `step-near`, `step-mid`, `step-far`, `breath`, `rustle`, `key` (when you find it), `clink-1` to `clink-4` (the key in the wind, from beside you to far off), and `corn-near`, `corn-mid` and `corn-far` (it pushes through the corn). Anything up to a second and a half can be played, but the cartridge has only about half a second to spare at 128K. Bold, close-up sounds come out best, as the console has 16 levels of loudness and about 7,860 samples a second.
 
 ## What the test has to answer
 
-Is it scary with the lights off? One field, one scarecrow that moves, the hold-fire rule and about four recorded sounds should be enough to tell.
+Is it scary with the lights off? One field, one scarecrow that moves, the hold-fire rule and about four recorded sounds should be enough to tell. And is it scarier when you can see less? That is what the corn is for.
 
-`make check` plays it with no window and checks what a program can: the timing of every TV frame, that it never moves in plain sight, that the mist gives nothing away, and that the game can be won. `make players` sets two pretend players going, to see whether listening pays.
+`make check` plays it with no window and checks what a program can: the timing of every TV frame, that it never moves in plain sight, that the mist gives nothing away, and that the game can be won. `make players` sets two pretend players going, to see whether listening pays. `node test/players.mjs 14 corn` does it in the corn.
 
 ## Read
 

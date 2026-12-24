@@ -185,7 +185,7 @@ FONT = {
 SMALL = {"H": "101 101 111 101 101", "O": "111 101 101 101 111", "L": "100 100 100 100 111", "D": "110 101 101 101 110",
          "F": "111 100 110 100 100", "I": "111 010 010 010 111", "R": "110 101 110 101 101", "E": "111 100 110 100 111", " ": "000 000 000 000 000",
          "Y": "101 101 010 010 010", "U": "101 101 101 101 111", "G": "111 100 101 101 111", "T": "111 010 010 010 010", "N": "110 101 101 101 101",
-         "A": "010 101 111 101 101", "K": "101 101 110 101 101", "!": "010 010 010 000 010"}
+         "A": "010 101 111 101 101", "C": "111 100 100 100 111", "S": "111 100 111 001 111", "W": "101 101 111 111 101", "K": "101 101 110 101 101", "!": "010 010 010 000 010"}
 
 
 def write(bits, words, row, tall, font=SMALL, wide=3):
@@ -243,13 +243,136 @@ def face():
     return pf_bytes(shrink(im, 40, .5)) + ink + rows([(0, 0)])
 
 
-def won():
-    """Inside, with the lamp lit and the door shut."""
+def won(followed=False):
+    """Inside, with the lamp lit and the door shut. Or a moment later: the lamp is out, and the door isn't shut."""
     im, d = canvas()
     d.rectangle([P(0, 80), P(160, 96)], fill=255)
     d.rectangle([P(20, 20), P(60, 80)], fill=255); d.rectangle([P(28, 26), P(52, 78)], fill=0); d.rectangle([P(48, 50), P(52, 53)], fill=255)
     d.rectangle([P(88, 62), P(148, 66)], fill=255); d.rectangle([P(92, 66), P(96, 80)], fill=255); d.rectangle([P(140, 66), P(144, 80)], fill=255)
     d.polygon([P(108, 40), P(128, 40), P(136, 52), P(100, 52)], fill=255); d.rectangle([P(116, 52), P(120, 62)], fill=255)
+    if followed:
+        d.rectangle([P(28, 26), P(52, 78)], fill=255)
+        for x0, r0, x1, r1 in ((36, 30, 44, 37), (30, 37, 50, 39), (36, 39, 44, 48), (28, 47, 52, 62), (32, 62, 48, 80)):   # hat, head, coat
+            d.rectangle([P(x0 + .3, r0), P(x1 - .3, r1 - .2)], fill=0)
+        d.rectangle([P(0, 80), P(160, 96)], fill=255)
     bits = shrink(im, 40, .5)
-    write(bits, "YOU GOT IN", 4, 2)
+    write(bits, "SO DID IT" if followed else "YOU GOT IN", 4, 2)
+    if followed:
+        return pf_bytes(bits) + rows([(0, 0x42), (18, 0x02), (80, 0x00)]) + rows([(0, 0)])
     return pf_bytes(bits) + rows([(0, 0x2C), (18, 0xF2)]) + rows([(0, 0xF0), (18, 0x22), (34, 0x24), (40, 0x28), (62, 0x24), (76, 0x22)])
+
+
+# ---------------------------------------------------------------- the corn
+# Here the ink is the corn and the paper behind it is black, so a scarecrow is a hole cut out of the
+# corn. Only the top rows are sky, with the same marks as in the field, in black
+SKYLINE = 13
+CORN_INK = rows([(0, 0x00), (SKYLINE, 0xF0), (17, 0xF2), (24, 0xF4), (50, 0xF2), (72, 0xF0)])
+CORN_PAPER = rows([(0, 0x90), (SKYLINE, 0x00)])
+
+
+def stalks(bits, seed, top=SKYLINE, bottom=ROWS, every=4, left=0, right=40):
+    """A thick stand of corn, with narrow dark gaps between the stalks. Thick, so that a scarecrow's shape shows."""
+    rnd = random.Random(seed)
+    tops = [top + rnd.choice((0, 0, 1, 3, 5, 8)) for _ in range(40)]
+    for x in range(left, right):
+        for r in range(max(tops[x], SKYLINE), bottom): bits[r][x] = True
+    x = left + rnd.randrange(every)
+    while x < right:
+        r = top + 6 + rnd.randrange(8)
+        while r < bottom:                                              # a gap, then a leaf across it
+            long, way = rnd.randrange(6, 14), rnd.choice((-1, 1))
+            for k in range(long):
+                bend = way * ((k > long - 5) + (k > long - 3))          # leaves hang down and out
+                if r + k < bottom and left <= x + bend < right: bits[r + k][x + bend] = False
+            r += long + rnd.randrange(0, 5)
+        x += every - 1 + rnd.randrange(3)
+
+
+def mark(bits, facing):
+    """What stands over the corn: a wind pump by the gate, the church, the farmhouse behind you, the dead tree."""
+    im, d = canvas()
+    if facing == 0:
+        d.ellipse([P(70, 0), P(90, 9)], fill=255); d.polygon([P(78, 6), P(82, 6), P(88, 15), P(72, 15)], fill=255); d.rectangle([P(88, 4), P(100, 6)], fill=255)
+    if facing == 1:
+        d.polygon([P(108, 13), P(114, 1), P(120, 13)], fill=255); d.rectangle([P(120, 9), P(140, 13)], fill=255)
+    if facing == 2:
+        d.polygon([P(36, 13), P(52, 4), P(108, 4), P(124, 13)], fill=255); d.rectangle([P(92, 0), P(100, 5)], fill=255)
+    if facing == 3:
+        d.rectangle([P(48, 4), P(56, 13)], fill=255)
+        for a, b, c, e in ((50, 10, 32, 3), (52, 8, 72, 1), (52, 5, 52, 0)):
+            d.line([P(a, b), P(c, e)], fill=255, width=S * 2)
+    m = shrink(im, 40, .45)
+    for r in range(SKYLINE):
+        for x in range(40): bits[r][x] = m[r][x]
+
+
+def corn(facing, odd):
+    """North and south you look along a row, with a path between two walls. East and west you look into a wall."""
+    bits = [[False] * 40 for _ in range(ROWS)]
+    seed = 40 + facing * 2 + odd
+    if facing & 1:
+        stalks(bits, seed)
+    else:
+        stalks(bits, seed, SKYLINE, 60, 3)                             # the far end of the row
+        rnd = random.Random(seed)
+        for r in range(56, ROWS):                                     # the path, and the wall on each side of it
+            wide = 3 + (r - 56) * 13 // 40
+            for x in range(40):
+                out = 19 - x if x < 20 else x - 20
+                if out < wide: bits[r][x] = rnd.random() < .04
+                else: bits[r][x] = (out * 3 - (r - 56) * 2 // 3) % 5 > 0 and rnd.random() < .93
+    mark(bits, facing)
+    return pf_bytes(bits)
+
+
+def edge(facing, gate=None):
+    """The end of the corn: a rail fence and nothing past it. gate: how many squares across the gate is."""
+    im, d = canvas()
+    for h in (.12, .42, .72):
+        y = HORIZON + DOWN * h
+        d.rectangle([P(0, y), P(160, y + 3)], fill=255)
+    for k in range(-2, 3):
+        x = 80 + (k + .5) * 48
+        d.rectangle([P(x - 4, HORIZON - 4), P(x + 4, 96)], fill=255)
+    if gate is not None:
+        x = 80 + gate * ACROSS
+        d.rectangle([P(x - 34, HORIZON - 14), P(x + 34, 96)], fill=0)
+        for side in (-1, 1):
+            d.rectangle([P(x + side * 32 - 4, HORIZON - 24), P(x + side * 32 + 4, 96)], fill=255)
+        for y in (46, 56, 66, 76, 86):
+            d.rectangle([P(x - 26, y), P(x + 26, y + 2)], fill=255)
+        d.line([P(x - 26, 87), P(x + 26, 46)], fill=255, width=S * 2)
+    bits = shrink(im, 40, .45)
+    mark(bits, facing)
+    return pf_bytes(bits)
+
+
+def corn_pictures():
+    return [corn(f, o) for f in range(4) for o in (0, 1)] + [edge(0), edge(0, -1), edge(0, 0), edge(0, 1)] + [edge(f) for f in (1, 2, 3)]
+
+
+def corn_card():
+    """What you see before you start in the corn: one of them, over the top of it."""
+    bits = [[False] * 40 for _ in range(ROWS)]
+    stalks(bits, 7, 26, 82, 4)
+    im, d = canvas(); scarecrow(d, 80, 27, 66)
+    m = shrink(im, 40, .4)
+    for r in range(ROWS):
+        for x in range(40):
+            if m[r][x]: bits[r][x] = False
+    for r in list(range(0, 26)) + list(range(80, 96)): bits[r] = [False] * 40
+    write(bits, "THE CORN", 6, 3)
+    write(bits, "HOLD FIRE", 84, 2)
+    return pf_bytes(bits) + rows([(0, 0x18), (24, 0xF2), (34, 0xF4), (48, 0xF6), (60, 0xF4), (70, 0xF2), (81, 0x06)]) + rows([(0, 0)])
+
+
+def gate_card():
+    """Out of the corn: the road, going away from you."""
+    im, d = canvas()
+    d.rectangle([P(0, 56), P(160, 96)], fill=255)
+    d.polygon([P(76, 56), P(84, 56), P(132, 96), P(28, 96)], fill=0)
+    for x, t in ((20, 24), (48, 38), (64, 46)):
+        d.rectangle([P(x, t), P(x + 4, 56)], fill=255); d.rectangle([P(x - 8, t + 2), P(x + 12, t + 4)], fill=255)
+    bits = shrink(im, 40, .5)
+    write(bits, "GOT AWAY", 4, 2)
+    return pf_bytes(bits) + rows([(0, 0x18), (16, 0x00)]) + rows([(0, 0x00), (18, 0x90), (28, 0x92), (38, 0x94), (47, 0x26), (56, 0x04), (70, 0x06)])

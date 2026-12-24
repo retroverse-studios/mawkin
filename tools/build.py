@@ -43,6 +43,12 @@ first = len(slices)
 for i in range(0, len(grounds), 3): put(b"".join(grounds[i:i + 3]))
 inc.append(f"GROUND = {first}")
 
+# the corn: two each way, the fence and the gate to the north, and the fence on the other sides
+corn = art.corn_pictures()
+first = len(slices)
+for i in range(0, len(corn), 3): put(b"".join(corn[i:i + 3]))
+inc.append(f"CORN = {first}")
+
 # scarecrows: 24 places you can see one, then 8 with only the arms, for the nearest
 figs = [art.figure(d, s, False) for d in (1, 2, 3, 4) for s in range(-d, d + 1)] + [art.figure(d, s, True) for d in (1, 2) for s in range(-d, d + 1)]
 first = len(slices)
@@ -51,11 +57,13 @@ inc.append(f"FIGS = {first}")
 table("FigMask", [sum(1 << k for k in range(6) if any(f[k * 96:k * 96 + 96])) for f in figs])
 table("DetailX", [80 + s * 60 // d - (16 if d == 1 else 8) for d in (1, 2) for s in range(-d, d + 1)])
 
-inc.append(f"SKY = {put(art.INK + art.PAPER + art.THICK_INK + art.THICK_PAPER + art.detail(1) + art.detail(2))}")
+inc.append(f"SKY = {put(art.INK + art.PAPER + art.THICK_INK + art.THICK_PAPER + art.detail(1) + art.detail(2) + art.CORN_INK + art.CORN_PAPER)}")
 inc.append(f"STILLS = {put(art.title() + art.key())}")
 put(art.face() + art.won())
+put(art.corn_card() + art.won(followed=True))
+put(art.gate_card())
 
-names, room, at = ["step-near", "step-mid", "step-far", "breath", "rustle", "key", "clink-1", "clink-2", "clink-3", "clink-4"], bytearray(), []
+names, room, at = ["step-near", "step-mid", "step-far", "breath", "rustle", "key", "clink-1", "clink-2", "clink-3", "clink-4", "corn-near", "corn-mid", "corn-far"], bytearray(), []
 packed = []
 for name in names:
     s = levels(ROOT / "sounds" / f"{name}.wav"); frames = len(s) // LOT

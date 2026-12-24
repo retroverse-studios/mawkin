@@ -65,9 +65,20 @@ def clink():
     return norm(x)
 
 
+def corn(sec, leaves):
+    """Something pushing through dry corn: leaves dragged past, and a stalk that snaps."""
+    x = np.zeros(int(sec * RATE))
+    for k in range(leaves):
+        d = rng.uniform(.06, .16); at = k / leaves * (sec - .16)
+        add(x, band(noise(d), 1100, 3700) * np.sin(np.pi * t(d) / d) ** 1.5 * rng.uniform(.4, 1), at)
+    add(x, band(noise(.03), 500, 3000) * np.exp(-t(.03) * 120) * 1.6, sec * .55)
+    return norm(x)
+
+
 s, c = step(), clink()
 sounds = {"step-near": s, "step-mid": norm(low(s, 900), .6), "step-far": norm(low(s, 350), .35), "breath": breath(), "rustle": rustle(), "key": jingle(),
           "clink-1": c, "clink-2": norm(c, .55), "clink-3": norm(low(c, 2600), .3), "clink-4": norm(low(c, 2000), .16)}
+sounds |= {"corn-near": corn(.5, 9), "corn-mid": norm(low(corn(.28, 5), 1500), .6), "corn-far": norm(low(corn(.2, 3), 800), .35)}
 for name, x in sounds.items():
     wavfile.write(out / f"{name}.wav", RATE, (x * 32000).astype(np.int16))
 print("wrote", ", ".join(sounds))

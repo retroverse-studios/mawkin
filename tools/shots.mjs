@@ -17,6 +17,6 @@ const scenes = [
 await run(60, (g, n, p) => { if (n === 55) save('title', p); });
 for (const [name, x, y, f, figs, mist] of scenes) await run(260, (g, n, p) => {
   if (n >= 90 && n < 100) g.fire(true); if (n >= 100 && n < 140) g.fire(false);
-  if (n >= 140) { g.fire(true); g.poke('px', x); g.poke('py', y); g.poke('facing', f); g.poke('thick', mist ?? 0); figs.forEach(([a, b], i) => { g.poke('figx', a, i); g.poke('figy', b, i); }); }
+  if (n >= 140) { g.fire(true); g.poke('px', x); g.poke('py', y); g.poke('facing', f); g.poke('thick', mist ?? 0); g.put([figs[4], ...figs.slice(0, 4)]); }
   if (n === 235) save(name, p);
 });

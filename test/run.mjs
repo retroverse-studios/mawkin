@@ -15,6 +15,9 @@ export class Game {
   peek(name, i = 0) { return this.bus.peek(at[name] + i); }
   poke(name, v, i = 0) { this.bus.write(at[name] + i, v); }
   fire(on) { this.joy.getFire().toggle(on); }
+  // everyone in the place: the mawkin is number 0, and the scarecrows follow it
+  folk() { return Array.from({ length: this.peek('last') + 1 }, (_, i) => [this.peek('figx', i), this.peek('figy', i)]); }
+  put(all) { all.forEach(([x, y], i) => { this.poke('figx', x, i); this.poke('figy', y, i); }); }
   stick(way) { for (const [w, get] of [['up', 'getUp'], ['down', 'getDown'], ['left', 'getLeft'], ['right', 'getRight']]) this.joy[get]().toggle(w === way); }
 }
 // `each` can return 'stop'. `lines` is the length of each TV frame, measured in processor cycles from one VSYNC to the next. (The

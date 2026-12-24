@@ -4,7 +4,7 @@ Some people in the Atari 2600 scene would rather not play or support games made 
 
 ## Where the project is
 
-A first test cartridge, started on 2026-12-24.
+A test cartridge with two places, the field and the corn, started on 2026-12-24.
 
 ## What generative AI models did
 
@@ -21,7 +21,7 @@ A first test cartridge, started on 2026-12-24.
 
 ## What I did
 
-I brought the idea: a frightening first-person game for the 2600, after *Five Nights at Freddy's* and the *Doctor Who* episode *Blink*, with darkness and mist, recorded sound, and scenes seen in flashes. I asked that the 6507 do the work, with no ARM chip. I agreed to the scarecrow field as the first test, pointed to *Haunted House*, chose the name, and asked whether it was different enough from the games it resembles. I decided that it needs the sound on, with no signs on the screen in its place.
+I brought the idea: a frightening first-person game for the 2600, after *Five Nights at Freddy's* and the *Doctor Who* episode *Blink*, with darkness and mist, recorded sound, and scenes seen in flashes. I asked that the 6507 do the work, with no ARM chip. I agreed to the scarecrow field as the first test, pointed to *Haunted House*, chose the name, and asked whether it was different enough from the games it resembles. I asked for more places, and chose the corn from the ones a model proposed. I decided that it needs the sound on, with no signs on the screen in its place.
 
 I am a long-time watcher of the 2600 scene who makes things with AI. I am not an expert on this machine. The people credited in [`PRIOR-ART.md`](PRIOR-ART.md) are.
 
@@ -37,7 +37,7 @@ The games and the television episode this learns from, credited in [`PRIOR-ART.m
 
 I will play the cartridge in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. I also have an UnoCart and a Wi-Fi cartridge and plan to test on those. I check the work by playing it. I do not review the code line by line; the automated checks below do that job.
 
-`make check` plays the cartridge with no window for about 90,000 TV frames. It checks that every frame has 262 lines, that the mawkin never moves in plain sight, that recorded samples are exactly two lines apart, that the mist gives nothing away, that the fields are fair, that the game can be won, and that you can play again afterwards. `make players` plays it as two pretend players, to see whether listening for the key pays.
+`make check` plays the cartridge with no window for about 150,000 TV frames, in both places. It checks that every frame has 262 lines, that the mawkin never moves in plain sight, that recorded samples are exactly two lines apart, that the mist gives nothing away, that the fields are fair, that both places can be got through, and that one leads to the other and back to the title. `make players` plays it as two pretend players, to see whether listening for the key pays.
 
 Mistakes may remain. If you find one, please [open an issue](https://github.com/retroverse-studios/mawkin/issues) or send a pull request.
 

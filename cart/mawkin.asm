@@ -1,4 +1,4 @@
-; Mawkin: a small test. Is it scary?
+; Mawkin: a small test. Is it scary? Two places so far: the field, and the corn behind the house.
 ;
 ; You stand in a field of scarecrows at night. Hold fire and your eyes are open: what you can see
 ; can't move. Let go and the screen is black: you hear recorded sound, and it can move.
@@ -61,6 +61,7 @@ SNEAK   = 125           ; and frames out of your sight, with your eyes open. The
 HUSH    = 34            ; how long you have to stand in the dark before you hear the key. Longer than a blink
 CHIME   = 60            ; and from one clink to the next
 PACE    = 28            ; between yours
+IT      = 0             ; the mawkin's number
 
         SEG.U ZP
         ORG $80
@@ -68,9 +69,11 @@ buf     ds 32
 px      ds 1            ; you, on a field of 7 by 7. 0,0 is the north west corner
 py      ds 1
 facing  ds 1            ; 0 north, 1 east, 2 south, 3 west
-figx    ds 5            ; the scarecrows. The last is the mawkin
-figy    ds 5
-vis     ds 5            ; where each is in the view, 0 to 23, or $FF
+place   ds 1            ; 0 the field, 1 the corn
+last    ds 1            ; the number of the last scarecrow: 4 in the field, 6 in the corn
+figx    ds 7            ; the scarecrows. The first is the mawkin
+figy    ds 7
+vis     ds 7            ; where each is in the view, 0 to 23, or $FF
 near    ds 1            ; the nearest: its number in the view, or $FF
 keyfig  ds 1            ; whose pocket the key is in
 haskey  ds 1
@@ -125,11 +128,11 @@ Blocked lda t0
         lda t1
         cmp #7
         bcs .out
-        ldx #3
+        ldx last
 .each   jsr At
         beq .yes
         dex
-        bpl .each
+        bne .each
         clc
         rts
 .out    lda #$FF
@@ -149,7 +152,7 @@ At      lda figx,x
 ; X: how it sounds. Its footstep: near, not so near, far
         SUBROUTINE
 StepSound
-        ldx #4
+        ldx #IT
         jsr Near
         ldx #0
         cmp #3
@@ -158,7 +161,13 @@ StepSound
         cmp #6
         bcc .is
         inx
-.is     rts
+.is     lda place
+        beq .stubble
+        txa             ; in the corn it rustles: clips 10 to 12
+        clc
+        adc #10
+        tax
+.stubble rts
 ; The key: in reach, near, not so near, far. Clips 6 to 9
         SUBROUTINE
 KeySound
@@ -183,7 +192,7 @@ KeySound
         SUBROUTINE
 Rummage lda #2
         sta t4
-.again  ldx #4
+.again  ldx #IT
         jsr Near
         cmp #1
         beq .enough
@@ -195,7 +204,9 @@ Rummage lda #2
 ; The mist drifts in and out as you blink, and it means nothing: only your ears can warn you. It
 ; comes one time in four and goes one time in two, so it is up for about a third of the game
         SUBROUTINE
-Mist    jsr Random
+Mist    ldx place       ; none in the corn: you can't see far as it is
+        bne .same
+        jsr Random
         ldx thick
         bne .up
         and #3
@@ -230,7 +241,7 @@ Near    lda figx,x
         SUBROUTINE
 Creep   lda px
         sec
-        sbc figx+4
+        sbc figx
         ldx #1          ; X: the way to go east or west, 1 or 3
         bcs .e
         ldx #3
@@ -239,7 +250,7 @@ Creep   lda px
 .e      sta t2
         lda py
         sec
-        sbc figy+4
+        sbc figy
         ldy #2          ; Y: north or south, 0 or 2
         bcs .s
         ldy #0
@@ -263,20 +274,20 @@ Creep   lda px
         rts
         SUBROUTINE
 Try     tax             ; if it can, this goes and comes back past whoever called Creep's Try
-        lda figx+4
+        lda figx
         clc
         adc StepX,x
         sta t0
-        lda figy+4
+        lda figy
         clc
         adc StepY,x
         sta t1
         jsr Blocked
         bcs .cant
         lda t0
-        sta figx+4
+        sta figx
         lda t1
-        sta figy+4
+        sta figy
         pla
         pla
 .cant   rts
@@ -358,7 +369,10 @@ NewGame jsr BeginBlank
         sta beat
         lda #GLOOM+30
         sta gloom
-.all    ldx #4
+        ldx place
+        lda Lasts,x
+        sta last
+.all    ldx #IT         ; it goes first, as it is the hardest to please
 .next   lda #60
         sta t4
 .try    jsr Room
@@ -371,21 +385,20 @@ NewGame jsr BeginBlank
         sta t0
         jsr Random
         and #7
+        beq .try        ; nothing in front of the house
         cmp #6
         bcs .try
-        cpx #4
+        cpx #IT
         bne .any
         cmp #3          ; the mawkin starts in the far half
         bcs .try
 .any    sta t1
-        lda t1
-        beq .try        ; nothing in front of the house
-        stx t2
-        ldy #5
+        txa
+        tay
 .apart  dey
-        cpy t2
-        beq .clear2
+        bmi .clear2
         lda figx,y
+        sec
         sbc t0
         clc
         adc #1
@@ -403,12 +416,19 @@ NewGame jsr BeginBlank
         sta figx,x
         lda t1
         sta figy,x
-        dex
-        bpl .next
-        jsr Random
-        and #3
-        sta keyfig
+        inx
+        cpx last
+        bcc .next
+        beq .next
+.whose  jsr Random      ; anyone's pocket but its own
+        and #7
+        beq .whose
+        cmp last
+        beq .his
+        bcs .whose
+.his    sta keyfig
         jmp EndBlank
+Lasts   .byte 4, 6
 
         SUBROUTINE
 Random  lda rnd+1       ; a 16-bit shift register: a new number every time it is asked
@@ -462,7 +482,7 @@ Stick   lda moveT
         clc
         adc StepY,x
         sta t1
-        ldx #4          ; walk into the mawkin and it has you
+        ldx #IT         ; walk into the mawkin and it has you
         jsr At
         beq .taken
         jsr Blocked
@@ -496,6 +516,165 @@ Stick   lda moveT
         lda #12
         sta AUDV0
         sta pulse
+        rts
+
+; Your eyes are open, and this is under every picture: it creeps, your lids come down, your heart, the stick
+        SUBROUTINE
+Watch lda #0
+        sta todo
+        ldx #IT         ; under the picture: is it out of sight? Then it may creep
+        jsr Seen
+        bpl .frozen
+        dec beat
+        bne .frozen
+        lda #SNEAK
+        sta beat
+        ldx #IT
+        jsr Near
+        cmp #1
+        beq .frozen     ; it only takes you in the dark
+        lda figx
+        pha
+        lda figy
+        pha
+        jsr Creep
+        ldx #IT
+        jsr Seen
+        bmi .crept
+        pla             ; that would have been in plain sight: it stays where it was
+        sta figy
+        pla
+        sta figx
+        jmp .frozen
+.crept  pla
+        pla
+.frozen lda frame
+        lsr
+        bcc .lids
+        inc sting
+.lids   lda sting       ; your lids come down as they sting
+        sec
+        sbc #STING-66
+        bcs .heavy
+        lda #0
+.heavy  lsr
+        cmp lid
+        bcs .setlid
+        lda lid         ; and go up when you open them
+        sbc #7
+        bcs .setlid
+        lda #0
+.setlid sta lid
+        jsr Heart
+        jmp Stick
+
+; Which picture of the ground you see. A is its number, X the slice its run starts at
+        SUBROUTINE
+Ground  ldx place
+        bne .corn
+        ldx #4          ; you can see four squares, or two in the mist
+        lda thick
+        beq .clear3
+        ldx #2
+.clear3 stx limit
+        ldx #GROUND
+        ldy facing      ; 49 to the north, 7 each to the other sides
+        bne .other
+        lda py
+        asl
+        asl
+        asl
+        sec
+        sbc py
+        clc
+        adc px
+        rts
+.other  dey
+        beq .east
+        dey
+        beq .south
+        lda #63
+        clc
+        adc px
+        rts
+.east   lda #55
+        sec
+        sbc px
+        rts
+.south  lda #62
+        sec
+        sbc py
+        rts
+.corn   stx limit       ; one square
+        ldx #CORN
+        ldy facing
+        tya
+        lsr
+        lda py
+        bcc .along
+        lda px
+.along  cmp EdgeAt,y
+        beq .fence
+        lda px          ; two pictures each way, so that every step looks like one
+        eor py
+        lsr
+        tya
+        rol
+        rts
+.fence  tya
+        beq .gate
+        clc
+        adc #11
+        rts
+.gate   ldy px
+        lda GateAt,y
+        rts
+EdgeAt  .byte 0, 6, 6, 0
+GateAt  .byte 8, 8, 11, 10, 9, 8, 8
+
+; On the title and on the picture of a place: left, right or SELECT goes to the next. X: 1 if so
+        SUBROUTINE
+Choose  ldx #0
+        lda SWCHA
+        cmp #$C0
+        bcc .pushed
+        lda SWCHB
+        and #2
+        beq .pushed
+        stx moveT
+        rts
+.pushed lda moveT       ; once for each push
+        bne .same
+        lda place
+        eor #1
+        sta place
+        inx
+.same   rts
+
+; Eyes shut, they recover
+        SUBROUTINE
+Rest    lda sting
+        sec
+        sbc #3
+        bcs .rested
+        lda #0
+.rested sta sting
+        lda shutT
+        bmi .long
+        inc shutT
+.long   rts
+
+; C clear if you can open your eyes
+        SUBROUTINE
+CanOpen lda needrel
+        bne .cannot
+        lda shutT
+        cmp #BLINK
+        bcc .cannot
+        lda sting
+        cmp #STING/2
+        rts
+.cannot sec
         rts
 
 ; Two knocks, quicker as your eyes sting
@@ -554,14 +733,22 @@ Start   sei
         SUBROUTINE
 Title   ldx #$FF
         txs
-        lda #0
-        jsr Still
+        lda place
+        asl
+        asl
+        jsr Still       ; 0 the title, 4 the corn
+        lda #1          ; the stick has to be let go before it counts
+        sta moveT
 .wait   jsr Look
         jsr Wind
         lda lid
         beq .opened
         dec lid
-.opened jsr EndLook
+.opened RULES
+        jsr Choose
+        jsr EndLook
+        dex
+        beq Title
         lda INPT4
         bpl .down
         lda #0          ; let go: the next press counts
@@ -589,6 +776,7 @@ Shut    lda #0
         SUBROUTINE
 ShutOn  jsr BeginBlank
         jsr Wind
+        RULES
         jsr Rest
         lda INPT4
         bpl .held
@@ -606,7 +794,6 @@ ShutOn  jsr BeginBlank
         jmp ShutOn
 .clink  lda #CHIME
         sta chime
-        RULES
         jsr KeySound    ; X: how it sounds from here. $FF once you have it
         lda #99
         cpx #0
@@ -615,8 +802,7 @@ ShutOn  jsr BeginBlank
         jmp ShutOn
 .move   lda #GLOOM
         sta gloom
-        RULES
-        ldx #4
+        ldx #IT
         jsr Near        ; is it beside you?
         cmp #1
         beq .beside
@@ -710,53 +896,7 @@ Open    lda #0
 .again  jsr Compose
 .on     jsr Look
         RULES
-        lda #0
-        sta todo
-        ldx #4          ; under the picture: is it out of sight? Then it may creep
-        jsr Seen
-        bpl .frozen
-        dec beat
-        bne .frozen
-        lda #SNEAK
-        sta beat
-        ldx #4
-        jsr Near
-        cmp #1
-        beq .frozen     ; it only takes you in the dark
-        lda figx+4
-        pha
-        lda figy+4
-        pha
-        jsr Creep
-        ldx #4
-        jsr Seen
-        bmi .crept
-        pla             ; that would have been in plain sight: it stays where it was
-        sta figy+4
-        pla
-        sta figx+4
-        jmp .frozen
-.crept  pla
-        pla
-.frozen lda frame
-        lsr
-        bcc .lids
-        inc sting
-.lids   lda sting       ; your lids come down as they sting
-        sec
-        sbc #STING-66
-        bcs .heavy
-        lda #0
-.heavy  lsr
-        cmp lid
-        bcs .setlid
-        lda lid         ; and go up when you open them
-        sbc #7
-        bcs .setlid
-        lda #0
-.setlid sta lid
-        jsr Heart
-        jsr Stick
+        jsr Watch
         ldx #0
         lda INPT4
         bmi .shut
@@ -816,9 +956,28 @@ Won     lda #0
         sta AUDV0
         ldx #30
         jsr Dark
-        lda #3
+        lda place
+        bne .away
+        lda #3          ; you got in
         ldy #240
         jsr Show
+        ldx #40
+        jsr Dark
+        jsr BeginBlank
+        ldx #0
+        lda #99
+        sta needrel
+        jsr Clip
+        lda #5          ; so did it. On to the corn
+        bne .last
+.away   lda #6
+.last   ldy #240
+        jsr Show
+        jsr BeginBlank
+        lda place
+        eor #1
+        sta place
+        jsr EndBlank
         jmp Again
 
 ; Still picture A for Y frames
@@ -835,32 +994,6 @@ Show    sty t4
         jsr EndLook
         dec t4
         bne .show
-        rts
-
-; Eyes shut, they recover
-        SUBROUTINE
-Rest    lda sting
-        sec
-        sbc #3
-        bcs .rested
-        lda #0
-.rested sta sting
-        lda shutT
-        bmi .long
-        inc shutT
-.long   rts
-
-; C clear if you can open your eyes
-        SUBROUTINE
-CanOpen lda needrel
-        bne .cannot
-        lda shutT
-        cmp #BLINK
-        bcc .cannot
-        lda sting
-        cmp #STING/2
-        rts
-.cannot sec
         rts
 
 ; ---------------------------------------------------------------- the console's own sounds
@@ -911,6 +1044,7 @@ Reset   lda SWCHB       ; RESET goes back to the title
         bcs .no2
         lda #0
         sta AUDV0
+        sta place
         jmp Again
 .no2    rts
 ; Is there time for another 4,000 cycles of work? If not, on to the next frame
@@ -925,14 +1059,11 @@ Room    lda INTIM
 .room   rts
 ; X frames of nothing
         SUBROUTINE
-Dark    txa
-        pha
-        jsr BeginBlank
+Dark    stx t4
+.dark   jsr BeginBlank
         jsr EndBlank
-        pla
-        tax
-        dex
-        bne Dark
+        dec t4          ; not on the stack: what comes next has to begin in the line this ends in
+        bne .dark
         rts
 
 ; ---------------------------------------------------------------- recorded sound
@@ -1027,7 +1158,7 @@ Sample  lda half
         rts
 
 ; ---------------------------------------------------------------- putting the view together
-; Copies 96 bytes from src in slice `slot` to column A of the view. mode 0 replaces, $80 adds.
+; Copies 96 bytes from src in slice `slot` to column A of the view. mode 0 replaces, $80 adds, $40 cuts out.
 ; src moves on by 96. About 3,700 cycles
         SUBROUTINE
 Column  tay
@@ -1054,6 +1185,7 @@ Column  tay
         ldy #31
         bit mode
         bmi .add
+        bvs .cut
 .put    lda buf,y
         sta (dstw),y
         dey
@@ -1064,6 +1196,13 @@ Column  tay
         sta (dstw),y
         dey
         bpl .add
+        bmi .moved
+.cut    lda buf,y
+        eor #$FF
+        and (dst),y
+        sta (dstw),y
+        dey
+        bpl .cut
 .moved  clc
         lda src
         adc #32
@@ -1115,7 +1254,7 @@ NoSprite
         bne .e2
         rts
 
-; A whole picture: 0 the title, 1 the key, 2 the face, 3 indoors
+; A whole picture: 0 the title, 1 the key, 2 the face, 3 indoors, 4 the corn, 5 indoors again, 6 the gate
         SUBROUTINE
 Still   pha
         jsr BeginBlank
@@ -1150,39 +1289,10 @@ StillCol .byte 0, 1, 2, 3, 4, 5, 8, 9
 ; What you can see from where you stand
         SUBROUTINE
 Compose jsr BeginBlank
+        RULES
         lda #0
         sta mode
-        ldx #4          ; you can see four squares, or two in the mist
-        lda thick
-        beq .clear3
-        ldx #2
-.clear3 stx limit
-        lda facing      ; the ground: 49 to the north, 7 each to the other sides
-        bne .other
-        lda py
-        asl
-        asl
-        asl
-        sec
-        sbc py
-        clc
-        adc px
-        jmp .ground
-.other  tax
-        dex
-        lda GroundAt,x
-        clc
-        cpx #1
-        bcc .east
-        bne .west
-        sbc py          ; carry is set: 62 less py
-        jmp .ground
-.east   sec
-        sbc px
-        jmp .ground
-.west   clc
-        adc px
-.ground ldx #GROUND
+        jsr Ground
         jsr Third
         lda #0
 .g      pha
@@ -1196,7 +1306,10 @@ Compose jsr BeginBlank
         sta slot
         lda thick
         sta src
-        lda #$F0
+        lda place       ; the corn's colours are 768 bytes in
+        asl
+        adc place
+        ora #$F0
         sta src+1
         lda #8
         jsr Column
@@ -1208,7 +1321,7 @@ Compose jsr BeginBlank
         lda #$FF        ; who is in view, and who is nearest?
         sta near
         RULES
-        ldx #4
+        ldx last
 .who    jsr Seen
         sta vis,x
         cmp near
@@ -1217,9 +1330,12 @@ Compose jsr BeginBlank
 .far    dex
         bpl .who
 
-        lda #$80
-        sta mode
-        ldx #4
+        lda #$80        ; black shapes against the mist, or holes in the corn
+        ldx place
+        beq .shapes
+        lsr
+.shapes sta mode
+        ldx last
 .draw   jsr Room
         stx t4
         lda vis,x
@@ -1305,7 +1421,8 @@ Compose jsr BeginBlank
         lda #2
 .black  sta COLUP0
         sta COLUP1
-        bne .nodet      ; and out of it, its arms are black
+        ora place
+        bne .nodet      ; and out of it, its arms are black. In the corn they are already
         ldy #65-47
         ldx #47
         lda near
@@ -1319,7 +1436,6 @@ Compose jsr BeginBlank
         dey
         bpl .a2
 .nodet  jmp EndBlank
-GroundAt .byte 55, 62, 63
 
         SUBROUTINE
 Place   sec

@@ -11,6 +11,14 @@ M marks Michael's. The rest were proposed by the model. Only the ones under "Agr
 - A look at the scene comes in flashes, after the *Doctor Who* episode *Blink* (M).
 - Build a small test first, in a field of scarecrows (proposed by the model, agreed by M).
 
+- **Places, with one new rule each,** and not just more scarecrows (M asked for levels and different fields; the model proposed these, 2026-12-24). They are not called nights: five nights are Freddy's.
+  1. The field. Built.
+  2. The corn: you see one square, there are seven, and it rustles. Built, 2026-12-24.
+  3. The orchard: two mawkins, with different footsteps. You can't watch both. Proposed.
+  4. The house: the door is locked behind you, and through the window you count four scarecrows. Proposed.
+- **Caught, you start again in the same place.** Built.
+- A score: how many times you shut your eyes, fewest wins. Proposed.
+
 ## In the test cartridge
 
 - The rule below, on a field of 7 by 7 with five scarecrows. One is the mawkin, and nothing about it looks different.
@@ -62,6 +70,10 @@ All of this now runs together in the test cartridge.
 
 - **A bar for how close it is** (M's idea, doubted by the model): it turns fear into a number. Dropped, as a sign on the screen like any other.
 - **Smooth walking** (one of M's two suggestions): the model prefers stills, because the mind fills in what happened between them. Still open.
+
+## Size
+
+The cartridge is 128K, with one 2K slice empty after the corn. The orchard, or real recordings that are longer than the stand-ins, would take it to 256K. Before that, 3E at 128K has to be tried on Michael's Harmony, UnoCart and PlusCart, with the test files in the AI Lab (`hands-on-ai-lab/tests/3e/HARDWARE.md`): forum posts disagree about what they can hold. One saving is there if it is needed: the field's 70 pictures of the ground take 48K.
 
 ## Care
 
