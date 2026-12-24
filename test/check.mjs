@@ -51,6 +51,21 @@ async function sneaks(k) {
   return `${looks} looks about, it crept ${moves} times behind you, never into or out of sight`;
 }
 
+// The mist tells you nothing: it is up when the mawkin is far off, and down when it is beside you
+async function mist() {
+  seed = 41; const n4 = [0, 0, 0, 0];                       // close and clear, close and misty, far and clear, far and misty
+  const r = await run(5000, (g, n) => {
+    if (n < 80) return; if (n < 90) return g.fire(true);
+    const t = (n - 90) % 80; g.fire(t > 40);
+    if (t === 38) { g.poke('sting', 0); g.poke('gloom', 90); g.poke('px', 3); g.poke('py', 3); g.poke('facing', 0); const close = rnd(2); g.poke('figx', close ? 3 : 0, 4); g.poke('figy', close ? 5 : 6, 4); [[0, 0], [6, 0], [6, 6], [0, 3]].forEach(([x, y], i) => { g.poke('figx', x, i); g.poke('figy', y, i); }); }
+    if (t === 75 && g.peek('sting') > 0) n4[(far(cells(g)[4], [3, 3]) < 3 ? 0 : 2) + (g.peek('thick') ? 1 : 0)]++;
+  });
+  frameOk(r, 'mist'); const [a, b, c, d] = n4, near = b / (a + b), off = d / (c + d);
+  assert.ok(a + b > 15 && c + d > 15, `looks: ${n4}`); assert.ok(near > 0.1 && near < 0.6 && off > 0.1 && off < 0.6, `misty looks: ${n4}`);
+  return `misty in ${b} of ${a + b} looks with it close, ${d} of ${c + d} with it far off`;
+}
+const far = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]);
+
 // Fields: five scarecrows, each with a clear square round it, and it starts in the far half
 async function fields(part) {
   const seen = new Set(); let games = 0;
@@ -120,8 +135,8 @@ async function again() {
   return 'caught, played again, got in, played again';
 }
 
-const PARTS = { again, plays, sneaks, fields, shut, wins };
-const all = [...Array.from({ length: 14 }, (_, k) => `plays:${k}`), ...[0, 1, 2].map((k) => `sneaks:${k}`), ...[0, 1, 2].map((k) => `fields:${k}`), 'shut:0', 'again:0', ...[0, 1, 2, 3, 4, 5].map((k) => `wins:${k}`)];
+const PARTS = { again, mist, plays, sneaks, fields, shut, wins };
+const all = [...Array.from({ length: 14 }, (_, k) => `plays:${k}`), ...[0, 1, 2].map((k) => `sneaks:${k}`), ...[0, 1, 2].map((k) => `fields:${k}`), 'shut:0', 'again:0', 'mist:0', ...[0, 1, 2, 3, 4, 5].map((k) => `wins:${k}`)];
 if (process.argv[2]) { const [name, k] = process.argv[2].split(':'); console.log(`${process.argv[2]}: ${await PARTS[name](+k || 0)}`); }
 else {
   const queue = [...all], start = Date.now(); let bad = 0, got = 0;

@@ -14,7 +14,7 @@ So listen first. Stand in the dark for a moment, and the key clinks in the wind.
 
 ## Play it
 
-**You need the sound on.** What you hear in the dark is how you find the key and stay alive.
+**You need the sound on.** You get one sense at a time: eyes open, you see and are deaf; eyes shut, you hear and are blind. So nothing on the screen stands in for a sound. What you hear in the dark is how you find the key and stay alive.
 
 `make run` builds it and opens Stella. The stick is the arrow keys and fire is the space bar.
 
@@ -28,7 +28,7 @@ So listen first. Stand in the dark for a moment, and the key clinks in the wind.
 | Up, at the farmhouse door | Go in, if you have the key |
 | RESET (F2 in Stella) | Back to the title |
 
-It never moves while you can see it. If it is close and out of sight, the mist comes up. North is the farmhouse, east the church, south the telegraph poles, west the dead tree.
+It never moves while you can see it. The mist drifts in and out, and means nothing. North is the farmhouse, east the church, south the telegraph poles, west the dead tree.
 
 ## Use your own recordings
 
@@ -38,12 +38,13 @@ Put a `.wav` in `sounds/` in place of one of these, with the same name, and run 
 
 Is it scary with the lights off? One field, one scarecrow that moves, the hold-fire rule and about four recorded sounds should be enough to tell.
 
-`make check` plays it with no window and checks what a program can: the timing of every TV frame, that it never moves in plain sight, and that the game can be won. `make players` sets two pretend players going, to see whether listening pays.
+`make check` plays it with no window and checks what a program can: the timing of every TV frame, that it never moves in plain sight, that the mist gives nothing away, and that the game can be won. `make players` sets two pretend players going, to see whether listening pays.
 
 ## Read
 
 | File | What |
 | --- | --- |
+| [`MANUAL.md`](MANUAL.md) | How to play |
 | [`IDEAS.md`](IDEAS.md) | The rule, why it suits the machine, and the ideas waiting to be chosen |
 | [`PRIOR-ART.md`](PRIOR-ART.md) | The games and the television episode this learns from |
 | [`JOURNAL.md`](JOURNAL.md) | How it came about, step by step |
@@ -55,4 +56,4 @@ I have followed the Atari 2600 scene for years and I am not an expert on this ma
 
 ## Licence
 
-Code under the MIT licence ([`LICENSE`](LICENSE)).
+Code under the MIT licence ([`LICENSE`](LICENSE)). Documents, pictures and sounds under CC BY-NC-SA 4.0 ([`LICENSE-DOCS`](LICENSE-DOCS)).

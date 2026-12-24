@@ -192,6 +192,21 @@ Rummage lda #2
         bne .again
 .enough rts
 
+; The mist drifts in and out as you blink, and it means nothing: only your ears can warn you. It
+; comes one time in four and goes one time in two, so it is up for about a third of the game
+        SUBROUTINE
+Mist    jsr Random
+        ldx thick
+        bne .up
+        and #3
+        bne .same
+        lda #192
+        bne .set
+.up     and #1
+        bne .same
+.set    sta thick       ; 0 if it is going
+.same   rts
+
 ; A: how many steps away scarecrow X is
         SUBROUTINE
 Near    lda figx,x
@@ -338,6 +353,7 @@ NewGame jsr BeginBlank
         sta sting
         sta nerve
         sta needrel
+        sta thick
         lda #SNEAK
         sta beat
         lda #GLOOM+30
@@ -688,6 +704,8 @@ Open    lda #0
         sta lid
         lda #12
         sta moveT
+        RULES
+        jsr Mist
         jsr EndBlank
 .again  jsr Compose
 .on     jsr Look
@@ -1132,25 +1150,14 @@ StillCol .byte 0, 1, 2, 3, 4, 5, 8, 9
 ; What you can see from where you stand
         SUBROUTINE
 Compose jsr BeginBlank
-        lda #4
-        sta limit
         lda #0
-        sta thick
         sta mode
-        RULES
-        ldx #4          ; close, and out of sight? Then the mist comes up
-        jsr Seen
-        cmp #$FF
-        bne .clear3
-        ldx #4
-        jsr Near
-        cmp #3
-        bcs .clear3
-        lda #192
-        sta thick
-        lda #2
-        sta limit
-.clear3 lda facing      ; the ground: 49 to the north, 7 each to the other sides
+        ldx #4          ; you can see four squares, or two in the mist
+        lda thick
+        beq .clear3
+        ldx #2
+.clear3 stx limit
+        lda facing      ; the ground: 49 to the north, 7 each to the other sides
         bne .other
         lda py
         asl

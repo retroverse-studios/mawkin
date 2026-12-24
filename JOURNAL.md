@@ -40,4 +40,10 @@ What was asked, what came back, what was turned down and why, in the order it ha
 
 **It needs sound.** Michael wants the sounds to be real recordings, and decided: "Okay to say can't play without sound."
 
+**One sense at a time.** Michael on forcing the use of sound: "On-screen signs risk taking away a sense and mixing the vision needed to see in the dark." The model agreed, and by that rule its own mist was wrong: it came up when the mawkin was close, so your eyes learned what only your ears should. Now the mist drifts in and out at random and means nothing. In a test it was up in 7 of 25 looks with the mawkin close, and 10 of 36 with it far off.
+
+**A manual,** the first one, for the test cartridge. Michael asked for the rule to be in it and in the README, and for the project to be pushed.
+
+**The look stays.** Michael wondered about the finer dots of Wake Diver, with black round the edges, for zooming in. "I like the look at the moment... let's just keep the look we have now." It is in `IDEAS.md` for later.
+
 **Waiting on.** Michael to play it with the lights off, and say whether it is scary. And recordings.
