@@ -4,7 +4,9 @@ A small test for a frightening game on the **Atari 2600**. A mawkin is an old co
 
 You are in a misty field at night. There are five scarecrows. Hold fire to keep your eyes open: while you can see it, it can't move. Let go and the screen goes black. Now you can hear it, and it can move.
 
-One of the five is the mawkin. The key to the farmhouse is in another one's pocket. To search a scarecrow you have to put your hands in its coat, and to do that you look away.
+One of the five is the mawkin. The key to the farmhouse is in another one's pocket. To search a scarecrow you have to put your hands in its coat, and to do that you look away. While your hands are busy, it comes closer.
+
+So listen first. Stand in the dark for a moment, and the key clinks in the wind. The louder it is, the nearer you are.
 
 **Status, 2026-12-24:** a first test cartridge, 128K, with no extra chips. The sounds in it are stand-ins made by arithmetic, until there are real recordings.
 
@@ -17,7 +19,7 @@ One of the five is the mawkin. The key to the farmhouse is in another one's pock
 | | |
 | --- | --- |
 | Fire, held | Your eyes are open. They sting after about six seconds and shut by themselves. Then let go, and press again |
-| Fire, let go | Your eyes are shut. Listen: the footsteps are louder the closer it is. If you hear breathing, it is beside you |
+| Fire, let go | Your eyes are shut. Listen for the key, and for its footsteps: both are louder the closer they are. A quick blink is too short to hear the key, and every moment of dark counts towards its next step. If you hear breathing, it is beside you |
 | Left, right | Turn, with your eyes open |
 | Up, down | A step forward, or back while still looking ahead |
 | Up, against a scarecrow | Search it |
@@ -28,13 +30,13 @@ It never moves while you can see it. If it is close and out of sight, the mist c
 
 ## Use your own recordings
 
-Put a `.wav` in `sounds/` in place of one of these, with the same name, and run `make`: `step-near`, `step-mid`, `step-far`, `breath`, `rustle`, `key`. Anything up to a second and a half is fine. Bold, close-up sounds come out best, as the console has 16 levels of loudness and about 7,860 samples a second.
+Put a `.wav` in `sounds/` in place of one of these, with the same name, and run `make`: `step-near`, `step-mid`, `step-far`, `breath`, `rustle`, `key` (when you find it), and `clink-1` to `clink-4` (the key in the wind, from beside you to far off). Anything up to a second and a half is fine. Bold, close-up sounds come out best, as the console has 16 levels of loudness and about 7,860 samples a second.
 
 ## What the test has to answer
 
 Is it scary with the lights off? One field, one scarecrow that moves, the hold-fire rule and about four recorded sounds should be enough to tell.
 
-`make check` plays it with no window and checks what a program can: the timing of every TV frame, that it never moves in plain sight, and that the game can be won.
+`make check` plays it with no window and checks what a program can: the timing of every TV frame, that it never moves in plain sight, and that the game can be won. `make players` sets two pretend players going, to see whether listening pays.
 
 ## Read
 

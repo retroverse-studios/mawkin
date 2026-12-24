@@ -15,6 +15,9 @@ M marks Michael's. The rest were proposed by the model. Only the ones under "Agr
 
 - The rule below, on a field of 7 by 7 with five scarecrows. One is the mawkin, and nothing about it looks different.
 - **The key is in a scarecrow's pocket.** You have to go up to them, and searching one means looking away. Remember where they stood: the one that has moved is not a scarecrow.
+- **The key clinks in the wind,** in four loudnesses, once you have stood in the dark for about half a second (proposed by the model, agreed by M).
+- **Dark adds up.** Its next step comes after 44 frames of dark, however many blinks they are spread over (the same).
+- **Searching brings it two steps closer,** so guessing at pockets is dear.
 - The mist comes up when it is within two steps and out of sight.
 - Your eyelids come down as your eyes sting, and your heart beats faster.
 - It only takes you in the dark. Shut your eyes with it beside you and you hear its breath first, and less of it each time.
@@ -48,6 +51,9 @@ All of this now runs together in the test cartridge.
 - It learns which way you usually turn, and waits there.
 - You can back away and keep watching, but you can't see what is behind you.
 - GAME OVER appears, once, and you can still hear breathing.
+
+- Once you have the key it clinks in your own pocket as you walk, and the mawkin hears it.
+- A sign on the screen for the key's clink, for playing with the sound off. There is none yet, so the game can't be played well muted.
 
 ## Turned down or doubted
 

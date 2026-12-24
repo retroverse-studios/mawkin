@@ -33,19 +33,19 @@ async function plays(k) {
 
 // The same, set up to happen: you and it are put down anywhere, over and over, and you stand and look about
 async function sneaks(k) {
-  seed = 5 + k * 911; let was = null, moves = 0, stayed = 0, looks = 0;
+  seed = 5 + k * 911; let was = null, moves = 0, looks = 0; const stings = [];
   const r = await run(5000, (g, n) => {
     if (n < 80) return; if (n < 90) return g.fire(true);
     const t = (n - 90) % 330; g.fire(t > 60);
     if (t === 58) { const spots = [...Array(49).keys()].sort(() => rnd(3) - 1), c = spots.splice(rnd(20), 6); c.forEach((v, i) => { const x = v % 7, y = Math.floor(v / 7); if (i < 5) { g.poke('figx', x, i); g.poke('figy', y, i); } else { g.poke('px', x); g.poke('py', y); } }); g.poke('facing', rnd(4)); g.poke('sting', 0); g.poke('beat', 90); looks++; }
     g.stick(t > 160 && t < 164 ? ['left', 'right'][rnd(2)] : null);
     const now = { m: cells(g)[4], px: g.peek('px'), py: g.peek('py'), f: g.peek('facing'), limit: g.peek('limit'), t };
-    if (t > 75 && was?.t === t - 1 && !g.peek('shutT') === !was.shut) {
+    stings.push(g.peek('sting'));                               // it goes up only while your eyes are open, every other frame
+    if (t > 75 && was?.t === t - 1 && stings.at(-1) > stings.at(-3) && stings.at(-2) >= stings.at(-3)) {
       const near = Math.abs(was.m[0] - was.px) + Math.abs(was.m[1] - was.py);
-      if (String(was.m) !== String(now.m)) { if (g.peek('sting') > was.sting || g.peek('lid') < 46) { moves++; assert.ok(!inView(was.px, was.py, was.f, was.m, was.limit), `frame ${n}: it moved in plain sight`); assert.ok(!inView(now.px, now.py, now.f, now.m, now.limit), `frame ${n}: it stepped into sight`); assert.ok(near > 1, `frame ${n}: it took you with your eyes open`); } }
-      else stayed++;
+      if (String(was.m) !== String(now.m)) { moves++; assert.ok(!inView(was.px, was.py, was.f, was.m, was.limit), `frame ${n}: it moved in plain sight`); assert.ok(!inView(now.px, now.py, now.f, now.m, now.limit), `frame ${n}: it stepped into sight: you faced ${was.f} then ${now.f}, at ${was.px},${was.py} then ${now.px},${now.py}; it went ${was.m} to ${now.m}`); assert.ok(near > 1, `frame ${n}: it took you with your eyes open`); }
     }
-    now.sting = g.peek('sting'); now.shut = g.peek('shutT'); was = now;
+    was = now;
   });
   frameOk(r, `sneaks ${k}`); assert.ok(moves > 5, `only ${moves} moves`);
   return `${looks} looks about, it crept ${moves} times behind you, never into or out of sight`;

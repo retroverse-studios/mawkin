@@ -30,7 +30,7 @@ The games and the television episode this learns from, credited in [`PRIOR-ART.m
 
 I will play the cartridge in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. I also have an UnoCart and a Wi-Fi cartridge and plan to test on those. I check the work by playing it. I do not review the code line by line; the automated checks below do that job.
 
-`make check` plays the cartridge with no window for about 90,000 TV frames. It checks that every frame has 262 lines, that the mawkin never moves in plain sight, that recorded samples are exactly two lines apart, that the fields are fair, that the game can be won, and that you can play again afterwards.
+`make check` plays the cartridge with no window for about 90,000 TV frames. It checks that every frame has 262 lines, that the mawkin never moves in plain sight, that recorded samples are exactly two lines apart, that the fields are fair, that the game can be won, and that you can play again afterwards. `make players` plays it as two pretend players, to see whether listening for the key pays.
 
 Mistakes may remain. If you find one, please open an issue or send a pull request.
 

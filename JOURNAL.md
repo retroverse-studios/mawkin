@@ -30,4 +30,12 @@ What was asked, what came back, what was turned down and why, in the order it ha
 
 **Not real yet.** The sounds are stand-ins made by arithmetic. Michael asked for recordings.
 
+**"Does this 'feel' unique enough game?"** The model said partly. It also said that the test had a hole: a player who blinked quickly never had to listen, so the best idea went to waste. It proposed a key you find by ear, and blinks that are not safe.
+
+**Agreed, with a worry.** "Yes, add the clinking key and make quick blinks risky.... just worried Haunted House, Freddy port and the other scarecrow game, we're not really adding anything."
+
+**Does listening pay?** Two pretend players, 20 games each. The one who never listens got in 14 times and was caught 6. The one who listens got in 19 times and was caught once, and searched 1.3 pockets a game against 2.1.
+
+**The model's mistakes.** It had said it knew of no other game where you see or hear but never both. A better search found *Close Your Eyes* and *The Midnight Walk*, where you shut your eyes to hear a monster. `PRIOR-ART.md` has them now, with *SCP – Containment Breach*. No part of the main rule is new. What was not found elsewhere is the parts together, with the key and the odd one out.
+
 **Waiting on.** Michael to play it with the lights off, and say whether it is scary.
