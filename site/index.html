@@ -16,6 +16,8 @@
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fell.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="trailer/player.css">
+<script src="trailer/player.js" defer></script>
 </head>
 <body>
 
@@ -31,7 +33,7 @@
 </div></header>
 
 <main>
-<div class="hero">
+<div class="hero" data-trailer-stage>
   <img class="scene" src="assets/field.jpg" width="1316" height="740" alt="Painting: five scarecrows in hats and ragged coats stand in a misty ploughed field at night. Four are on poles. A farmhouse has a light in its window">
   <div class="wrap">
     <h1>Mawkin</h1>
@@ -40,6 +42,7 @@
     <div class="buttons">
       <a class="btn go" href="#play">Play in your browser</a>
       <a class="btn" href="mawkin.bin" download>Download the ROM</a>
+<!-- trailer --><a class="btn" data-poster="trailer/mawkin.jpg" data-trailer data-captions="trailer/mawkin.vtt" href="trailer/mawkin.mp4" aria-label="Watch the MAWKIN trailer, 52 seconds">Watch the trailer <span class="rv-time">0:52</span></a><!-- /trailer -->
     </div>
   </div>
 </div>

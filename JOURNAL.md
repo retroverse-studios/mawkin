@@ -50,6 +50,6 @@ What was asked, what came back, what was turned down and why, in the order it ha
 
 **Painting scarecrows is hard.** Asked for scarecrows with blank sacks for faces, the image model painted grinning pumpkins. Asked for them on posts, it painted crucifixions and hanged men. Seen from behind, they were a person in a blue raincoat. Those were all thrown away. What worked was asking for the parts: an empty field, and scarecrows as flat black paper shapes, which can't have faces. A program puts five of them into the mist. One painted shape had come out standing on two boots with no pole. That one is the mawkin, and it is in the field on the box. The key had to be drawn by the program, as the model couldn't paint one.
 
-**The trailer.** The game's rule gave it its shape: the music stops, the screen goes black, and you hear it walk. The footage is one real game, found by trying 36 different fields until the mawkin came straight up in a line.
+**The trailer.** The game's rule gave it its shape: the music stops, the screen goes black, and you hear it walk. The footage is one real game, found by trying 36 different fields until the mawkin came straight up in a line. Michael watched it, said "looks good", and it went on the page.
 
 **Waiting on.** Michael to play it with the lights off, and say whether it is scary. And recordings.
