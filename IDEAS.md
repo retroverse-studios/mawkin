@@ -11,6 +11,14 @@ M marks Michael's. The rest were proposed by the model. Only the ones under "Agr
 - A look at the scene comes in flashes, after the *Doctor Who* episode *Blink* (M).
 - Build a small test first, in a field of scarecrows (proposed by the model, agreed by M).
 
+## In the test cartridge
+
+- The rule below, on a field of 7 by 7 with five scarecrows. One is the mawkin, and nothing about it looks different.
+- **The key is in a scarecrow's pocket.** You have to go up to them, and searching one means looking away. Remember where they stood: the one that has moved is not a scarecrow.
+- The mist comes up when it is within two steps and out of sight.
+- Your eyelids come down as your eyes sting, and your heart beats faster.
+- It only takes you in the dark. Shut your eyes with it beside you and you hear its breath first, and less of it each time.
+
 ## The rule to test
 
 Hold fire: your eyes are open. You see the field, and what you see can't move. Your eyes sting, so you can't hold for ever. Let go: the screen is black, the recordings play, and it can move.
@@ -22,7 +30,7 @@ Why it suits the machine:
 - Wake Diver takes 11 to 14 TV frames to draw a new view. A blink hides that.
 - Two samples fit in a byte, so sound takes about 4K a second.
 
-None of this has been tried together yet.
+All of this now runs together in the test cartridge.
 
 ## Taken from *Haunted House*, to be chosen from
 

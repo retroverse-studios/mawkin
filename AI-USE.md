@@ -1,30 +1,36 @@
-# How AI was used to make this game
+# How AI was used to make Mawkin
 
 Some people in the Atari 2600 scene would rather not play or support games made with AI. This page is here so they can decide with the facts in front of them. It will be updated as the game is built.
 
 ## Where the project is
 
-An idea and four documents, started on 2026-12-24. There is no code, art or sound yet.
+A first test cartridge, started on 2026-12-24.
 
 ## What generative AI models did
 
 - **Design.** Proposed the hold-fire rule, the scarecrows and most of the ways to frighten. [`IDEAS.md`](IDEAS.md) marks which ideas are mine.
+- **Name.** Proposed Mawkin, among others.
+- **Code.** Wrote the 6507 assembly, the scripts that build the cartridge, and the program that tests it.
+- **Art.** Drew every picture, in a script (`tools/art.py`).
+- **Sound.** Made the stand-in sounds by arithmetic, in a script (`tools/stand_in_sounds.py`). They are not recordings.
 - **Text.** Wrote these documents.
 - **Research.** Searched for earlier games, and read the *Haunted House* manual.
 
 ## What I did
 
-I brought the idea: a frightening first-person game for the 2600, after *Five Nights at Freddy's* and the *Doctor Who* episode *Blink*, with darkness and mist, recorded sound, and scenes seen in flashes. I asked that the 6507 do the work, with no ARM chip. I agreed to the scarecrow field as the first test, and pointed to *Haunted House*.
+I brought the idea: a frightening first-person game for the 2600, after *Five Nights at Freddy's* and the *Doctor Who* episode *Blink*, with darkness and mist, recorded sound, and scenes seen in flashes. I asked that the 6507 do the work, with no ARM chip. I agreed to the scarecrow field as the first test, pointed to *Haunted House*, chose the name, and asked whether it was different enough from the games it resembles.
 
 I am a long-time watcher of the 2600 scene who makes things with AI. I am not an expert on this machine. The people credited in [`PRIOR-ART.md`](PRIOR-ART.md) are.
 
 ## What AI did not make
 
-The games and the television episode this learns from, credited in [`PRIOR-ART.md`](PRIOR-ART.md).
+The games and the television episode this learns from, credited in [`PRIOR-ART.md`](PRIOR-ART.md), the [dasm](https://dasm-assembler.github.io/) assembler, the [6502.ts](https://github.com/6502ts/6502.ts) emulator that the tests run on, and the [Stella](https://stella-emu.github.io/) emulator. Playing recorded sound by setting the volume thousands of times a second is an old trick on this console.
 
 ## How the work is checked
 
-Nothing has been built or tested yet. I will play the cartridge in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. I also have an UnoCart and a Wi-Fi cartridge and plan to test on those. I check the work by playing it. I do not review the code line by line; automated checks will do that job.
+I will play the cartridge in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. I also have an UnoCart and a Wi-Fi cartridge and plan to test on those. I check the work by playing it. I do not review the code line by line; the automated checks below do that job.
+
+`make check` plays the cartridge with no window for about 90,000 TV frames. It checks that every frame has 262 lines, that the mawkin never moves in plain sight, that recorded samples are exactly two lines apart, that the fields are fair, that the game can be won, and that you can play again afterwards.
 
 Mistakes may remain. If you find one, please open an issue or send a pull request.
 

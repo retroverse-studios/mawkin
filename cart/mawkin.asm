@@ -1,0 +1,1384 @@
+; Mawkin: a small test. Is it scary?
+;
+; You stand in a field of scarecrows at night. Hold fire and your eyes are open: what you can see
+; can't move. Let go and the screen is black: you hear recorded sound, and it can move.
+;
+; The last 2K of a 3E cartridge is always there at $F800. The 2K below it shows
+; either a slice of ROM (pictures, sound) or 1K of RAM, where the view is put together. The two
+; are never there at once, so everything copied goes by way of 32 bytes of the console's memory.
+;
+; The program is one straight line of control, not a state machine: Shut and Open are loops, and
+; each leaves by jumping to the other. Every routine that takes TV time is entered at the end of a
+; frame and leaves at the end of a frame.
+
+        processor 6502
+        INCLUDE "slices.inc"
+
+VSYNC   = $40           ; the TV registers at their second address, clear of the bank switches
+VBLANK  = $41
+WSYNC   = $42
+NUSIZ0  = $44
+NUSIZ1  = $45
+COLUP0  = $46
+COLUP1  = $47
+COLUPF  = $48
+COLUBK  = $49
+CTRLPF  = $4A
+PF0     = $4D
+PF1     = $4E
+PF2     = $4F
+RESP0   = $50
+AUDC0   = $55
+AUDC1   = $56
+AUDF0   = $57
+AUDF1   = $58
+AUDV0   = $59
+AUDV1   = $5A
+GRP0    = $5B
+GRP1    = $5C
+HMP0    = $60
+VDELP0  = $65
+HMOVE   = $6A
+INPT4   = $0C
+RAMBANK = $3E
+SLICE   = $3F
+SWCHA   = $280
+SWCHB   = $282
+INTIM   = $284
+TIM64T  = $296
+T1024T  = $297
+
+ROWS    = 96
+VIEW    = $F000         ; the view in RAM, bottom row first: six columns of blocks, two of sprite,
+WRITE   = $F400         ; the ink and the paper. RAM is written 1K above where it is read
+INK     = VIEW+8*ROWS
+PAPER   = VIEW+9*ROWS
+
+STING   = 200           ; how long your eyes last: 400 TV frames
+BLINK   = 22            ; the shortest time they stay shut
+BEAT    = 58            ; TV frames between its steps while your eyes are shut
+SNEAK   = 125           ; and while they are open and it is out of sight
+PACE    = 28            ; between yours
+
+        SEG.U ZP
+        ORG $80
+buf     ds 32
+px      ds 1            ; you, on a field of 7 by 7. 0,0 is the north west corner
+py      ds 1
+facing  ds 1            ; 0 north, 1 east, 2 south, 3 west
+figx    ds 5            ; the scarecrows. The last is the mawkin
+figy    ds 5
+vis     ds 5            ; where each is in the view, 0 to 23, or $FF
+near    ds 1            ; the nearest: its number in the view, or $FF
+keyfig  ds 1            ; whose pocket the key is in
+haskey  ds 1
+rnd     ds 2
+frame   ds 1
+sting   ds 1
+shutT   ds 1            ; how long your eyes have been shut
+beat    ds 1            ; TV frames until it moves
+warn    ds 1            ; it has breathed on you
+nerve   ds 1            ; how many times running you have shut your eyes with it beside you
+moveT   ds 1            ; TV frames until you can move again
+needrel ds 1            ; fire has to be let go first
+todo    ds 1            ; what the last frame led to: see Open
+thick   ds 1            ; 192 if the mist is up
+limit   ds 1            ; how far you can see
+lid     ds 1
+pulse   ds 1
+src     ds 2
+dst     ds 2
+dstw    ds 2
+slot    ds 1            ; the ROM slice to copy from
+mode    ds 1
+t0      ds 1
+t1      ds 1
+t2      ds 1
+t3      ds 1
+t4      ds 1
+ptr     = src           ; sound, while it plays
+nxt     = dst
+half    = dst+1
+byte    = dstw
+left    = dstw+1        ; TV frames of sound to go
+part    = mode          ; and until the next slice
+        ECHO "RAM left for the stack:", $100-*
+
+        MAC RULES       ; the rules have a slice of their own. Uses A
+        lda #RULESLICE
+        sta SLICE
+        ENDM
+
+        SEG CODE
+        ORG $F000
+; ---------------------------------------------------------------- the rules
+; Is there something at t0,t1? C set if so. N set too if it is only the edge of the field; if it is
+; a scarecrow, X is which. The mawkin does not count: At is asked about it first where it matters.
+        SUBROUTINE
+Blocked lda t0
+        cmp #7
+        bcs .out
+        lda t1
+        cmp #7
+        bcs .out
+        ldx #3
+.each   jsr At
+        beq .yes
+        dex
+        bpl .each
+        clc
+        rts
+.out    lda #$FF
+        sec
+        rts
+.yes    lda #0
+        sec
+        rts
+        SUBROUTINE
+At      lda figx,x
+        cmp t0
+        bne .not
+        lda figy,x
+        cmp t1
+.not    rts
+
+; A: how many steps away it is
+        SUBROUTINE
+Near    lda figx+4
+        sec
+        sbc px
+        bcs .x
+        eor #$FF
+        adc #1
+.x      sta t0
+        lda figy+4
+        sec
+        sbc py
+        bcs .y
+        eor #$FF
+        adc #1
+.y      clc
+        adc t0
+        rts
+
+; One step towards you, round anything in the way. It goes along the longer way first
+        SUBROUTINE
+Creep   lda px
+        sec
+        sbc figx+4
+        ldx #1          ; X: the way to go east or west, 1 or 3
+        bcs .e
+        ldx #3
+        eor #$FF
+        adc #1
+.e      sta t2
+        lda py
+        sec
+        sbc figy+4
+        ldy #2          ; Y: north or south, 0 or 2
+        bcs .s
+        ldy #0
+        eor #$FF
+        adc #1
+.s      sta t3
+        cmp t2
+        bcs .tall
+        stx t2          ; wider than it is tall: x first
+        sty t3
+        bcc .go
+.tall   sty t2
+        stx t3
+.go     lda t2
+        jsr Try
+        lda t3
+        jsr Try
+        lda t3
+        eor #2
+        jsr Try
+        rts
+        SUBROUTINE
+Try     tax             ; if it can, this goes and comes back past whoever called Creep's Try
+        lda figx+4
+        clc
+        adc StepX,x
+        sta t0
+        lda figy+4
+        clc
+        adc StepY,x
+        sta t1
+        jsr Blocked
+        bcs .cant
+        lda t0
+        sta figx+4
+        lda t1
+        sta figy+4
+        pla
+        pla
+.cant   rts
+StepX   .byte 0, 1, 0, $FF
+StepY   .byte $FF, 0, 1, 0
+
+; Where figure X is in the view: A is 0 to 23, or $FF if you can't see it. Uses t0 to t2
+        SUBROUTINE
+Seen    lda figx,x
+        sec
+        sbc px
+        sta t0          ; east of you
+        lda figy,x
+        sec
+        sbc py
+        sta t1          ; south of you
+        lda facing
+        lsr
+        bcs .side
+        lda t1          ; north or south
+        ldy t0
+        bcc .sign
+.side   lda t0          ; east or west
+        ldy t1
+.sign   sty t2
+        ; A: how far that way. Ahead is minus for north and west. Sideways is minus for south and west
+        ldy facing
+        beq .turned
+        cpy #3
+        bne .ahead2
+.turned eor #$FF
+        clc
+        adc #1
+.ahead2 sta t1
+        lda t2
+        cpy #2
+        bcc .right2
+        eor #$FF
+        clc
+        adc #1
+.right2 sta t2
+        ldy t1
+        beq .hid
+        bmi .hid
+        dey
+        cpy limit
+        bcs .hid
+        clc
+        adc t1          ; 0 to twice as far as it is ahead
+        bmi .hid
+        sta t0
+        lda t1
+        asl
+        cmp t0
+        bcc .hid
+        lda t0
+        clc
+        adc First,y
+        rts
+.hid    lda #$FF
+        rts
+First   .byte 0, 3, 8, 15
+
+; Scarecrows with a clear square round each, the mawkin a way off, and the key in a pocket
+        SUBROUTINE
+NewGame jsr BeginBlank
+        lda #3
+        sta px
+        lda #6
+        sta py
+        lda #0
+        sta facing
+        sta haskey
+        sta sting
+        sta nerve
+        sta needrel
+.all    ldx #4
+.next   lda #60
+        sta t4
+.try    jsr Room
+        dec t4
+        beq .all
+        jsr Random
+        and #7
+        cmp #7
+        bcs .try
+        sta t0
+        jsr Random
+        and #7
+        cmp #6
+        bcs .try
+        cpx #4
+        bne .any
+        cmp #3          ; the mawkin starts in the far half
+        bcs .try
+.any    sta t1
+        lda t1
+        beq .try        ; nothing in front of the house
+        stx t2
+        ldy #5
+.apart  dey
+        cpy t2
+        beq .clear2
+        lda figx,y
+        sbc t0
+        clc
+        adc #1
+        cmp #3
+        bcs .apart
+        lda figy,y
+        sec
+        sbc t1
+        clc
+        adc #1
+        cmp #3
+        bcs .apart
+        bcc .try
+.clear2 lda t0
+        sta figx,x
+        lda t1
+        sta figy,x
+        dex
+        bpl .next
+        jsr Random
+        and #3
+        sta keyfig
+        jmp EndBlank
+
+        SUBROUTINE
+Random  lda rnd+1       ; a 16-bit shift register: a new number every time it is asked
+        lsr
+        rol rnd
+        bcc .r
+        eor #$B4
+.r      sta rnd+1
+        eor rnd
+        rts
+
+; The stick, while your eyes are open
+        SUBROUTINE
+Stick   lda moveT
+        beq .may
+        dec moveT
+        rts
+.may    lda SWCHA
+        and #$F0
+        cmp #$F0
+        beq .none
+        ldx #PACE
+        stx moveT
+        ldx facing
+        asl
+        bcc .right
+        asl
+        bcc .left
+        asl
+        bcc .down
+        jmp .ahead      ; up
+.right  inx
+        bcc .turn       ; always
+.left   dex
+.turn   txa
+        and #3
+        sta facing
+.seen   lda #1
+        sta todo
+.none   rts
+.down   inx             ; a step back, still looking the same way
+        inx
+.ahead  txa
+        and #3
+        tax
+        lda px
+        clc
+        adc StepX,x
+        sta t0
+        lda py
+        clc
+        adc StepY,x
+        sta t1
+        ldx #4          ; walk into the mawkin and it has you
+        jsr At
+        beq .taken
+        jsr Blocked
+        bcc .free
+        bmi .edge
+        stx t4
+        lda #2
+        bne .do
+.free   lda t0
+        sta px
+        lda t1
+        sta py
+        bpl .seen       ; always
+.taken  lda #3
+        bne .do
+.edge   lda py          ; the edge of the field. The house is past the middle of the north side
+        ora facing
+        bne .bump
+        lda px
+        cmp #3
+        bne .bump
+        lda haskey
+        beq .bump
+        lda #4
+.do     sta todo
+        rts
+.bump   lda #1
+        sta AUDC0
+        lda #30
+        sta AUDF0
+        lda #12
+        sta AUDV0
+        sta pulse
+        rts
+
+; Two knocks, quicker as your eyes sting
+        SUBROUTINE
+Heart   lda #6
+        sta AUDC0
+        lda #30
+        sta AUDF0
+        inc pulse
+        lda sting
+        lsr
+        lsr
+        sta t0
+        lda #64
+        sec
+        sbc t0
+        cmp pulse
+        bcs .beats
+        lda #0
+        sta pulse
+.beats  ldx #0
+        lda pulse
+        cmp #4
+        bcc .knock
+        cmp #11
+        bcc .quiet
+        cmp #14
+        bcs .quiet
+.knock  ldx #9
+.quiet  stx AUDV0
+        rts
+
+        ECHO "Rules left:", $F800-*
+        ORG $F800
+        SUBROUTINE
+Start   sei
+        cld
+        ldx #$FF
+        txs
+        lda #0
+        ldx #$40
+.clear  sta $00,x
+        inx
+        bne .clear
+        sta RAMBANK     ; 85 3E A9 00: how emulators know a 3E cartridge
+        lda #0
+        sta SLICE
+        lda #2
+        sta VBLANK
+        lda #1
+        sta VDELP0      ; the left sprite changes when the right one does
+        lda #$A5
+        sta rnd
+
+; ---------------------------------------------------------------- the title
+        SUBROUTINE
+Title   ldx #$FF
+        txs
+        lda #0
+        jsr Still
+.wait   jsr Look
+        jsr Wind
+        lda lid
+        beq .opened
+        dec lid
+.opened jsr EndLook
+        lda INPT4
+        bpl .down
+        lda #0          ; let go: the next press counts
+        sta needrel
+        beq .wait
+.down   lda needrel
+        bne .wait
+
+Begin   lda frame       ; when you pressed fire decides the field
+        sta rnd+1
+        eor rnd
+        ora #1
+        sta rnd
+        RULES
+        jsr NewGame
+        jmp Shut
+
+; ---------------------------------------------------------------- eyes shut
+        SUBROUTINE
+Shut    lda #0
+        sta shutT
+        sta warn
+        lda #40
+        sta beat
+        SUBROUTINE
+ShutOn  jsr BeginBlank
+        jsr Wind
+        jsr Rest
+        lda INPT4
+        bpl .held
+        lda #0
+        sta needrel
+        beq .stay
+.held   jsr CanOpen
+        bcs .stay
+        jmp Open
+.stay   dec beat
+        beq .move
+        jsr EndBlank
+        jmp ShutOn
+.move   RULES
+        jsr Near        ; is it beside you?
+        cmp #1
+        beq .beside
+        lda #0
+        sta nerve
+        sta warn
+        jsr Creep
+        jsr Near
+        ldx #0          ; its footstep: near, not so near, far
+        cmp #3
+        bcc .step
+        inx
+        cmp #6
+        bcc .step
+        inx
+.step   lda #BEAT-30
+        sta beat
+        lda #99
+        bne .play
+.beside ldy nerve
+        lda warn
+        bne Caught
+        cpy #3
+        bcs Caught
+        inc nerve
+        inc warn
+        lda #14
+        sta beat
+        lda Patience,y  ; it breathes. Less of it each time you look and shut them again
+        ldx #3
+.play   jsr Clip
+        jmp ShutOn
+
+Patience .byte 93, 50, 22
+
+; ---------------------------------------------------------------- it has you
+        SUBROUTINE
+Caught  jsr EndBlank
+        lda #0
+        sta AUDV1
+        ldx #30         ; nothing at all, for half a second
+        jsr Dark
+        lda #2
+        jsr Still
+        lda #8
+        sta AUDC0
+        sta AUDC1
+        lda #15
+        sta AUDV0
+        sta AUDV1
+        ldx #75
+.stare  txa
+        pha
+        and #7
+        ora #8
+        sta AUDF0
+        eor #$1F
+        sta AUDF1
+        jsr Look
+        lda lid
+        sec
+        sbc #9
+        bcs .in
+        lda #0
+.in     sta lid
+        jsr EndLook
+        pla
+        tax
+        dex
+        bne .stare
+        stx AUDV0
+        stx AUDV1
+        ldx #40
+        jsr Dark
+        jsr BeginBlank
+        ldx #3          ; and then its breath
+        lda #99
+        sta needrel
+        jsr Clip
+        ldx #40
+        jsr Dark
+        SUBROUTINE
+Again   lda #$FF
+        sta needrel
+        jmp Title
+
+; ---------------------------------------------------------------- eyes open
+        SUBROUTINE
+Open    lda #0
+        sta AUDV1
+        sta AUDV0
+        sta warn
+        lda #SNEAK
+        sta beat
+        lda #46
+        sta lid
+        lda #12
+        sta moveT
+        jsr EndBlank
+.again  jsr Compose
+.on     jsr Look
+        RULES
+        lda #0
+        sta todo
+        ldx #4          ; under the picture: is it out of sight? Then it may creep
+        jsr Seen
+        bpl .frozen
+        dec beat
+        bne .frozen
+        lda #SNEAK
+        sta beat
+        jsr Near
+        cmp #1
+        beq .frozen     ; it only takes you in the dark
+        lda figx+4
+        pha
+        lda figy+4
+        pha
+        jsr Creep
+        ldx #4
+        jsr Seen
+        bmi .crept
+        pla             ; that would have been in plain sight: it stays where it was
+        sta figy+4
+        pla
+        sta figx+4
+        jmp .frozen
+.crept  pla
+        pla
+.frozen lda frame
+        lsr
+        bcc .lids
+        inc sting
+.lids   lda sting       ; your lids come down as they sting
+        sec
+        sbc #STING-66
+        bcs .heavy
+        lda #0
+.heavy  lsr
+        cmp lid
+        bcs .setlid
+        lda lid         ; and go up when you open them
+        sbc #7
+        bcs .setlid
+        lda #0
+.setlid sta lid
+        jsr Heart
+        jsr Stick
+        ldx #0
+        lda INPT4
+        bmi .shut
+        ldx #$FF
+        lda sting
+        cmp #STING
+        bcs .shut
+        jsr EndLook
+        ldx todo        ; 0 go on, 1 the view has changed, 2 and over: something happened
+        beq .on
+        dex
+        beq .again
+        dex
+        beq .search
+        dex
+        beq .walkin
+        jmp Won
+.shut   stx needrel
+        jsr EndLook
+        lda #0
+        sta AUDV0
+        jmp Shut
+.search jmp Search
+.walkin jsr BeginBlank
+        jmp Caught
+
+; Your hands are in its pockets, and to do that you have to look away
+        SUBROUTINE
+Search  lda #0
+        sta AUDV0
+        jsr BeginBlank
+        ldx #4
+        lda #99
+        sta needrel
+        jsr Clip
+        lda t4
+        cmp keyfig
+        bne .no
+        lda haskey
+        bne .no
+        inc haskey
+        jsr BeginBlank
+        ldx #5
+        lda #99
+        jsr Clip
+        lda #1
+        ldy #80
+        jsr Show
+.no     jmp Shut
+
+        SUBROUTINE
+Won     lda #0
+        sta AUDV0
+        ldx #30
+        jsr Dark
+        lda #3
+        ldy #240
+        jsr Show
+        jmp Again
+
+; Still picture A for Y frames
+        SUBROUTINE
+Show    sty t4
+        jsr Still
+.show   jsr Look
+        lda lid
+        sec
+        sbc #2
+        bcs .in
+        lda #0
+.in     sta lid
+        jsr EndLook
+        dec t4
+        bne .show
+        rts
+
+; Eyes shut, they recover
+        SUBROUTINE
+Rest    lda sting
+        sec
+        sbc #3
+        bcs .rested
+        lda #0
+.rested sta sting
+        lda shutT
+        bmi .long
+        inc shutT
+.long   rts
+
+; C clear if you can open your eyes
+        SUBROUTINE
+CanOpen lda needrel
+        bne .cannot
+        lda shutT
+        cmp #BLINK
+        bcc .cannot
+        lda sting
+        cmp #STING/2
+        rts
+.cannot sec
+        rts
+
+; ---------------------------------------------------------------- the console's own sounds
+        SUBROUTINE
+Wind    lda #8
+        sta AUDC1
+        lda frame
+        and #15
+        bne .same
+        RULES
+        jsr Random
+        and #3
+        adc #23
+        sta AUDF1
+        jsr Random
+        and #1
+        adc #1
+        sta AUDV1
+.same   rts
+
+; ---------------------------------------------------------------- frames
+; A frame with no picture. BeginBlank to EndBlank is 262 lines, with about 18,000 cycles for work
+        SUBROUTINE
+BeginBlank
+        lda #2
+        sta VBLANK
+        sta WSYNC
+        sta VSYNC
+        inc frame
+        sta WSYNC
+        sta WSYNC
+        lda #0
+        sta WSYNC
+        sta VSYNC
+        lda #18
+        sta T1024T
+        rts
+        SUBROUTINE
+EndBlank
+.t      lda INTIM
+        bne .t
+        ldx #29
+.l      sta WSYNC
+        dex
+        bne .l
+Reset   lda SWCHB       ; RESET goes back to the title
+        lsr
+        bcs .no2
+        lda #0
+        sta AUDV0
+        jmp Again
+.no2    rts
+; Is there time for another 4,000 cycles of work? If not, on to the next frame
+        SUBROUTINE
+Room    lda INTIM
+        cmp #5
+        bcs .room
+        stx t3
+        jsr EndBlank
+        jsr BeginBlank
+        ldx t3
+.room   rts
+; X frames of nothing
+        SUBROUTINE
+Dark    txa
+        pha
+        jsr BeginBlank
+        jsr EndBlank
+        pla
+        tax
+        dex
+        bne Dark
+        rts
+
+; ---------------------------------------------------------------- recorded sound
+; Plays clip X for A frames at most. A sample goes to the volume every second line, 131 a frame,
+; two to a byte. Called with a blank frame begun, and it ends that first. Nothing here waits on a timer: every line is counted. Stops if you open your eyes
+        SUBROUTINE
+Clip    cmp ClipFrames,x
+        bcc .short
+        lda ClipFrames,x
+.short  sta left
+        lda ClipSlice,x
+        sta slot
+        sta SLICE
+        lda ClipLo,x
+        sta ptr
+        lda ClipHi,x
+        sta ptr+1
+        lda #0
+        sta AUDC0
+        sta nxt
+        sta half
+        lda #31
+        sta part
+        jsr EndBlank
+.frame  sta WSYNC       ; line 0
+        lda nxt
+        sta AUDV0
+        lda #2
+        sta VSYNC
+        jsr Sample
+        sta WSYNC
+        jsr Tick        ; line 2
+        sta WSYNC
+        lda #0          ; line 3
+        sta VSYNC
+        inc frame
+        ldx #129
+.lines  jsr Tick
+        sta WSYNC
+        dex
+        bne .lines
+        dec left        ; in the last line of the frame
+        beq .done
+        dec part
+        beq .slice
+        lda needrel
+        bne .frame
+        lda INPT4
+        bmi .frame
+        lda shutT
+        cmp #BLINK
+        bcc .frame
+.done   lda #0          ; the next frame has to begin before this line ends, so no more than this
+        sta AUDV0
+        rts
+.slice  inc slot
+        lda slot
+        sta SLICE
+        lda #0
+        sta ptr
+        sta half
+        lda #$F0
+        sta ptr+1
+        lda #31
+        sta part
+        jmp .frame
+
+        SUBROUTINE
+Tick    sta WSYNC
+        lda nxt
+        sta AUDV0
+        SUBROUTINE
+Sample  lda half
+        eor #$80
+        sta half
+        bpl .second
+        ldy #0
+        lda (ptr),y
+        sta byte
+        inc ptr
+        bne .p
+        inc ptr+1
+.p      lsr
+        lsr
+        lsr
+        lsr
+        sta nxt
+        rts
+.second lda byte
+        and #15
+        sta nxt
+        rts
+
+; ---------------------------------------------------------------- putting the view together
+; Copies 96 bytes from src in slice `slot` to column A of the view. mode 0 replaces, $80 adds.
+; src moves on by 96. About 3,700 cycles
+        SUBROUTINE
+Column  tay
+        jsr Room
+        lda ColLo,y
+        sta dst
+        sta dstw
+        lda ColHi,y
+        sta dst+1
+        ora #4
+        sta dstw+1
+        lda #3
+        sta t0
+.piece  lda slot
+        sta SLICE
+        ldy #31
+.read   lda (src),y
+        sta buf,y
+        dey
+        bpl .read
+        sta RAMBANK     ; any number: there is only one bank in use, and more RAM than that on none
+        lda #0
+        sta RAMBANK
+        ldy #31
+        bit mode
+        bmi .add
+.put    lda buf,y
+        sta (dstw),y
+        dey
+        bpl .put
+        bmi .moved
+.add    lda buf,y
+        ora (dst),y
+        sta (dstw),y
+        dey
+        bpl .add
+.moved  clc
+        lda src
+        adc #32
+        sta src
+        bcc .a
+        inc src+1
+        clc
+.a      lda dst
+        adc #32
+        sta dst
+        sta dstw
+        bcc .b
+        inc dst+1
+        inc dstw+1
+.b      dec t0
+        bne .piece
+        rts
+ColLo   .byte <VIEW, <(VIEW+96), <(VIEW+192), <(VIEW+288), <(VIEW+384), <(VIEW+480), <(VIEW+576), <(VIEW+672), <INK, <PAPER
+ColHi   .byte >VIEW, >(VIEW+96), >(VIEW+192), >(VIEW+288), >(VIEW+384), >(VIEW+480), >(VIEW+576), >(VIEW+672), >INK, >PAPER
+
+; src and slot for picture A of a run of 576-byte pictures that starts at slice X, three to a slice
+        SUBROUTINE
+Third   stx slot
+        ldx #0
+.div    cmp #3
+        bcc .got
+        sbc #3
+        inc slot
+        bcs .div
+.got    tay
+        lda ThirdLo,y
+        sta src
+        lda ThirdHi,y
+        sta src+1
+        rts
+ThirdLo .byte 0, <576, <1152
+ThirdHi .byte $F0, $F0+>576, $F0+>1152
+
+; The two columns of the sprites, emptied
+        SUBROUTINE
+NoSprite
+        jsr Room
+        lda #0
+        sta RAMBANK
+        ldx #0
+.e2     sta WRITE+576,x
+        inx
+        cpx #192
+        bne .e2
+        rts
+
+; A whole picture: 0 the title, 1 the key, 2 the face, 3 indoors
+        SUBROUTINE
+Still   pha
+        jsr BeginBlank
+        lda #0
+        sta mode
+        sta src
+        lda #46         ; behind closed eyes
+        sta lid
+        pla
+        lsr
+        ldx #$F0
+        bcc .first
+        ldx #$F3        ; 768 bytes in
+.first  stx src+1
+        clc
+        adc #STILLS
+        sta slot
+        ldx #0
+.cols   txa
+        pha
+        lda StillCol,x
+        jsr Column
+        pla
+        tax
+        inx
+        cpx #8
+        bne .cols
+        jsr NoSprite
+        jmp EndBlank
+StillCol .byte 0, 1, 2, 3, 4, 5, 8, 9
+
+; What you can see from where you stand
+        SUBROUTINE
+Compose jsr BeginBlank
+        lda #4
+        sta limit
+        lda #0
+        sta thick
+        sta mode
+        RULES
+        ldx #4          ; close, and out of sight? Then the mist comes up
+        jsr Seen
+        cmp #$FF
+        bne .clear3
+        jsr Near
+        cmp #3
+        bcs .clear3
+        lda #192
+        sta thick
+        lda #2
+        sta limit
+.clear3 lda facing      ; the ground: 49 to the north, 7 each to the other sides
+        bne .other
+        lda py
+        asl
+        asl
+        asl
+        sec
+        sbc py
+        clc
+        adc px
+        jmp .ground
+.other  tax
+        dex
+        lda GroundAt,x
+        clc
+        cpx #1
+        bcc .east
+        bne .west
+        sbc py          ; carry is set: 62 less py
+        jmp .ground
+.east   sec
+        sbc px
+        jmp .ground
+.west   clc
+        adc px
+.ground ldx #GROUND
+        jsr Third
+        lda #0
+.g      pha
+        jsr Column
+        pla
+        clc
+        adc #1
+        cmp #6
+        bne .g
+        lda #SKY
+        sta slot
+        lda thick
+        sta src
+        lda #$F0
+        sta src+1
+        lda #8
+        jsr Column
+        lda #9
+        jsr Column
+        jsr NoSprite
+
+        jsr Room
+        lda #$FF        ; who is in view, and who is nearest?
+        sta near
+        RULES
+        ldx #4
+.who    jsr Seen
+        sta vis,x
+        cmp near
+        bcs .far
+        sta near
+.far    dex
+        bpl .who
+
+        lda #$80
+        sta mode
+        ldx #4
+.draw   jsr Room
+        stx t4
+        lda vis,x
+        bmi .skip
+        cmp near
+        bne .whole
+        cmp #8
+        bcs .whole
+        adc #24         ; the nearest: arms now, and sprites for the rest
+.whole  tay
+        lda FigMask,y
+        sta t2
+        tya
+        ldx #FIGS
+        jsr Third
+        ldx #0
+.c      lsr t2
+        bcc .empty
+        txa
+        pha
+        jsr Column
+        pla
+        tax
+        bpl .on
+.empty  lda src
+        clc
+        adc #96
+        sta src
+        bcc .on
+        inc src+1
+.on     inx
+        cpx #6
+        bne .c
+.skip   ldx t4
+        dex
+        bpl .draw
+
+        lda near
+        cmp #8
+        bcs .nodet
+        lda #0
+        sta mode
+        ldx #SKY
+        stx slot
+        ldx #<384       ; one square away
+        ldy #$F0+>384
+        lda near
+        cmp #3
+        bcc .size
+        ldx #<576
+        ldy #$F0+>576
+.size   stx src
+        sty src+1
+        lda #6
+        jsr Column
+        lda #7
+        jsr Column
+        jsr Room
+        ldx near        ; put the sprites in place
+        ldy #5          ; twice as wide
+        lda #8*2
+        cpx #3
+        bcc .w
+        ldy #0
+        lda #8
+.w      sty NUSIZ0
+        sty NUSIZ1
+        clc
+        adc DetailX,x
+        pha
+        lda DetailX,x
+        ldx #0
+        jsr Place
+        pla
+        ldx #1
+        jsr Place
+        sta WSYNC
+        sta HMOVE
+        lda #0
+        sta RAMBANK
+        lda thick       ; in the mist it is as grey as the rest
+        beq .black
+        lda #2
+.black  sta COLUP0
+        sta COLUP1
+        bne .nodet      ; and out of it, its arms are black
+        ldy #65-47
+        ldx #47
+        lda near
+        cmp #3
+        bcc .arms
+        ldy #54-45
+        ldx #45
+.arms   lda #0
+.a2     sta WRITE+8*ROWS,x
+        inx
+        dey
+        bpl .a2
+.nodet  jmp EndBlank
+GroundAt .byte 55, 62, 63
+
+        SUBROUTINE
+Place   sec
+        sta WSYNC
+.d15    sbc #15
+        bcs .d15
+        eor #7
+        asl
+        asl
+        asl
+        asl
+        sta HMP0,x
+        sta RESP0,x
+        rts
+
+; ---------------------------------------------------------------- the picture
+; One frame: the view, between your eyelids. It leaves with 30 lines to go, for the rules to use.
+; Whoever calls it calls EndLook next
+        SUBROUTINE
+Look    lda #2
+        sta WSYNC
+        sta VSYNC
+        inc frame
+        sta WSYNC
+        sta WSYNC
+        lda #0
+        sta WSYNC
+        sta VSYNC
+        sta RAMBANK
+        ldx #36
+.above  sta WSYNC
+        dex
+        bne .above
+        ldx lid
+        beq .up
+.upper  sta WSYNC
+        sta WSYNC
+        dex
+        bne .upper
+.up     ldx lid
+        dex
+        stx t0          ; the row to stop at
+        lda #ROWS-1
+        sec
+        sbc lid
+        tay
+        lda VIEW+576,y
+        sta GRP0
+        lda VIEW+672,y
+        sta GRP1
+        ldx #0
+        stx VBLANK
+        ldx INK,y
+        lda PAPER,y
+        jmp Row
+
+        align 256
+; Two lines. The blocks have to be written again on each, as the left half is not the right.
+; Some loads cross a page, which makes them a cycle late, and there is room for that
+        SUBROUTINE
+Row     sta WSYNC
+        sta COLUBK      ; 3
+        stx COLUPF      ; 6
+        lda VIEW,y
+        sta PF0         ; 13
+        lda VIEW+96,y
+        sta PF1         ; 20
+        lda VIEW+192,y
+        sta PF2         ; 27
+        lda VIEW+288,y
+        sta PF0         ; 34: the left PF0 has gone by at 28
+        lda VIEW+384,y
+        sta PF1         ; 41: PF1 at 39
+        nop
+        lda VIEW+480,y
+        sta PF2         ; 50: PF2 at 49, and it comes round at 65
+        ldx INK-1,y     ; the next row's
+        lda VIEW+576-1,y
+        sta GRP0        ; not seen until GRP1 is written
+        sta WSYNC
+        nop
+        nop
+        nop
+        lda VIEW,y
+        sta PF0
+        lda VIEW+96,y
+        sta PF1
+        lda VIEW+192,y
+        sta PF2
+        lda VIEW+288,y
+        sta PF0
+        lda VIEW+384,y
+        sta PF1
+        nop
+        lda VIEW+480,y
+        sta PF2         ; 50
+        lda VIEW+672-1,y
+        sta GRP1        ; 57
+        lda PAPER-1,y
+        dey
+        cpy t0
+        bne Row         ; 69, and up to 3 more for pages crossed
+        lda #2
+        sta WSYNC
+        sta VBLANK
+        ldx lid
+        beq .down
+.lower  sta WSYNC
+        sta WSYNC
+        dex
+        bne .lower
+.down   lda #0
+        sta PF0
+        sta PF1
+        sta PF2
+        sta GRP0
+        sta GRP1
+        sta COLUBK
+        lda #34         ; at cycle 30 or so, which is what makes it 262
+        sta TIM64T
+        rts
+
+        SUBROUTINE
+EndLook lda INTIM
+        bne EndLook
+        sta WSYNC
+        jmp Reset
+
+        INCLUDE "tables.inc"
+        ECHO "ROM left:", $FFFA-*
+        ORG $FFFA
+        .word Start, Start, Start

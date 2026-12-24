@@ -20,4 +20,14 @@ What was asked, what came back, what was turned down and why, in the order it ha
 
 **Names offered.** Stock Still, Mawkin, Five in the Field, Count Them Again, The Long Paddock. *Hodmedod*, a dialect word for a scarecrow, was dropped: there is already a visual novel of that name about scarecrows.
 
-**Waiting on.** The name. Then the test.
+**The name.** "Let's go Mawkin."
+
+**Is it different enough?** Michael asked, about *Five Nights at Freddy's* and *Halloween Candy Hunt*. The model read their pages. From the first, yes: there you sit still and watch cameras. From the second, not yet: it is also in first person, with a scarecrow that moves only when unseen. So the test was given two things that game's page does not have. You are deaf with your eyes open, and one of the scarecrows you have to go up to and search is the mawkin.
+
+**The first cartridge.** 128K, no extra chips. Pictures 40 blocks wide, with two sprites to sharpen the nearest scarecrow. The first pictures had blobs for scarecrows and a bright blue sky; they were made taller, leaner and greyer. The first face was a grinning skull, and became a blank sack.
+
+**The model's mistakes.** The first check of the frame timing counted no frames and passed. Counted properly, some frames were a line too long. After being caught, you could not start again, and no check had tried. Both are fixed, and there are checks for them.
+
+**Not real yet.** The sounds are stand-ins made by arithmetic. Michael asked for recordings.
+
+**Waiting on.** Michael to play it with the lights off, and say whether it is scary.

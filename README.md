@@ -1,14 +1,40 @@
-# Scarecrow test
+# Mawkin
 
-A small test for a frightening game on the **Atari 2600**. `scarecrow-test` is the folder's name until the game has one.
+A small test for a frightening game on the **Atari 2600**. A mawkin is an old country word for a scarecrow.
 
 You are in a misty field at night. There are five scarecrows. Hold fire to keep your eyes open: while you can see it, it can't move. Let go and the screen goes black. Now you can hear it, and it can move.
 
-**Status, 2026-12-24:** an idea. Nothing is built.
+One of the five is the mawkin. The key to the farmhouse is in another one's pocket. To search a scarecrow you have to put your hands in its coat, and to do that you look away.
+
+**Status, 2026-12-24:** a first test cartridge, 128K, with no extra chips. The sounds in it are stand-ins made by arithmetic, until there are real recordings.
+
+![What you can see from nine places in the field](docs/field.png)
+
+## Play it
+
+`make run` builds it and opens Stella. The stick is the arrow keys and fire is the space bar.
+
+| | |
+| --- | --- |
+| Fire, held | Your eyes are open. They sting after about six seconds and shut by themselves. Then let go, and press again |
+| Fire, let go | Your eyes are shut. Listen: the footsteps are louder the closer it is. If you hear breathing, it is beside you |
+| Left, right | Turn, with your eyes open |
+| Up, down | A step forward, or back while still looking ahead |
+| Up, against a scarecrow | Search it |
+| Up, at the farmhouse door | Go in, if you have the key |
+| RESET (F2 in Stella) | Back to the title |
+
+It never moves while you can see it. If it is close and out of sight, the mist comes up. North is the farmhouse, east the church, south the telegraph poles, west the dead tree.
+
+## Use your own recordings
+
+Put a `.wav` in `sounds/` in place of one of these, with the same name, and run `make`: `step-near`, `step-mid`, `step-far`, `breath`, `rustle`, `key`. Anything up to a second and a half is fine. Bold, close-up sounds come out best, as the console has 16 levels of loudness and about 7,860 samples a second.
 
 ## What the test has to answer
 
 Is it scary with the lights off? One field, one scarecrow that moves, the hold-fire rule and about four recorded sounds should be enough to tell.
+
+`make check` plays it with no window and checks what a program can: the timing of every TV frame, that it never moves in plain sight, and that the game can be won.
 
 ## Read
 
@@ -21,7 +47,7 @@ Is it scary with the lights off? One field, one scarecrow that moves, the hold-f
 
 ## Who made this, and how
 
-I have followed the Atari 2600 scene for years and I am not an expert on this machine. The people credited in [`PRIOR-ART.md`](PRIOR-ART.md) are. The documents here were written by generative AI models under my direction. The idea is mine, and I choose what the game is. [`AI-USE.md`](AI-USE.md) has the details.
+I have followed the Atari 2600 scene for years and I am not an expert on this machine. The people credited in [`PRIOR-ART.md`](PRIOR-ART.md) are. The code, pictures, stand-in sounds and documents here were made by generative AI models under my direction. The idea is mine, and I choose what the game is. [`AI-USE.md`](AI-USE.md) has the details.
 
 ## Licence
 
