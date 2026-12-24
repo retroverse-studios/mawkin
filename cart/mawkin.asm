@@ -6,6 +6,7 @@
 ; The last 2K of a 3E cartridge is always there at $F800. The 2K below it shows
 ; either a slice of ROM (pictures, sound) or 1K of RAM, where the view is put together. The two
 ; are never there at once, so everything copied goes by way of 32 bytes of the console's memory.
+; Pictures are kept packed: see Column.
 ;
 ; The program is one straight line of control, not a state machine: Shut and Open are loops, and
 ; each leaves by jumping to the other. Every routine that takes TV time is entered at the end of a
@@ -103,6 +104,7 @@ t1      ds 1
 t2      ds 1
 t3      ds 1
 t4      ds 1
+pack    ds 2            ; where a packed strip is read from
 ptr     = src           ; sound, while it plays
 nxt     = dst
 half    = dst+1
@@ -1158,8 +1160,12 @@ Sample  lda half
         rts
 
 ; ---------------------------------------------------------------- putting the view together
-; Copies 96 bytes from src in slice `slot` to column A of the view. mode 0 replaces, $80 adds, $40 cuts out.
-; src moves on by 96. About 3,700 cycles
+; Unpacks a strip, 96 rows of one byte, into column A of the view. mode 0 replaces, $80 adds, $40 cuts out.
+; src is the strip's place in the list of pictures (slice LIST), and it moves on to the next one. A place is two
+; bytes: 5 bits of slice, then 11 bits of where in it. 0 is the empty strip, which costs no time to add or cut.
+; A strip is three pieces of 32 rows, each unpacked to buf from its top row down. In a piece, a byte says where
+; to stop, 31 to 0. With $80 on it, the next byte fills all those rows; if not, they have a byte each.
+; tools/build.py packs them, and stops if one would take too long: there is time for 4,000 cycles
         SUBROUTINE
 Column  tay
         jsr Room
@@ -1170,15 +1176,65 @@ Column  tay
         sta dst+1
         ora #4
         sta dstw+1
+        lda #LIST
+        sta SLICE
+        ldy #0
+        lda (src),y
+        sta pack
+        iny
+        lda (src),y
+        tax
+        lda src
+        clc
+        adc #2
+        sta src
+        bcc .same
+        inc src+1
+.same   txa
+        ora pack
+        bne .some
+        lda mode
+        beq .some
+        rts
+.some   txa
+        lsr
+        lsr
+        lsr
+        sta slot
+        txa
+        and #7
+        ora #$F0
+        sta pack+1
         lda #3
         sta t0
+        ldy #0
 .piece  lda slot
         sta SLICE
-        ldy #31
-.read   lda (src),y
-        sta buf,y
-        dey
-        bpl .read
+        ldx #32
+.op     lda (pack),y
+        iny
+        cmp #$80        ; C: a run
+        and #$7F
+        sta t1
+        lda (pack),y
+        bcc .each
+.run    sta buf-1,x
+        dex
+        cpx t1
+        bne .run
+        iny
+        txa
+        bne .op
+        beq .copy
+.each   sta buf-1,x
+        iny
+        lda (pack),y
+        dex
+        cpx t1
+        bne .each
+        txa
+        bne .op
+.copy   sty t2
         sta RAMBANK     ; any number: there is only one bank in use, and more RAM than that on none
         lda #0
         sta RAMBANK
@@ -1203,43 +1259,47 @@ Column  tay
         sta (dstw),y
         dey
         bpl .cut
-.moved  clc
-        lda src
-        adc #32
-        sta src
-        bcc .a
-        inc src+1
+.moved  lda dst
         clc
-.a      lda dst
         adc #32
         sta dst
         sta dstw
         bcc .b
         inc dst+1
         inc dstw+1
-.b      dec t0
+.b      ldy t2
+        dec t0
         bne .piece
         rts
 ColLo   .byte <VIEW, <(VIEW+96), <(VIEW+192), <(VIEW+288), <(VIEW+384), <(VIEW+480), <(VIEW+576), <(VIEW+672), <INK, <PAPER
 ColHi   .byte >VIEW, >(VIEW+96), >(VIEW+192), >(VIEW+288), >(VIEW+384), >(VIEW+480), >(VIEW+576), >(VIEW+672), >INK, >PAPER
 
-; src and slot for picture A of a run of 576-byte pictures that starts at slice X, three to a slice
+; src for picture A of a run that starts at number X: twelve bytes each in the list
         SUBROUTINE
-Third   stx slot
+Picture stx src
+        clc
+        adc src
         ldx #0
-.div    cmp #3
-        bcc .got
-        sbc #3
-        inc slot
-        bcs .div
-.got    tay
-        lda ThirdLo,y
+        stx src+1
+        asl
+        rol src+1
+        asl
+        rol src+1
+        sta src         ; four times, and then three times that
+        asl
+        tay
+        lda src+1
+        rol
+        tax
+        tya
+        clc
+        adc src
         sta src
-        lda ThirdHi,y
+        txa
+        adc src+1
+        ora #$F0
         sta src+1
         rts
-ThirdLo .byte 0, <576, <1152
-ThirdHi .byte $F0, $F0+>576, $F0+>1152
 
 ; The two columns of the sprites, emptied
         SUBROUTINE
@@ -1260,18 +1320,17 @@ Still   pha
         jsr BeginBlank
         lda #0
         sta mode
-        sta src
         lda #46         ; behind closed eyes
         sta lid
+        lda #$F0
+        sta src+1
         pla
-        lsr
-        ldx #$F0
-        bcc .first
-        ldx #$F3        ; 768 bytes in
-.first  stx src+1
-        clc
-        adc #STILLS
-        sta slot
+        asl
+        asl
+        asl
+        asl
+        adc #STILLS     ; sixteen bytes each in the list
+        sta src
         ldx #0
 .cols   txa
         pha
@@ -1293,7 +1352,7 @@ Compose jsr BeginBlank
         lda #0
         sta mode
         jsr Ground
-        jsr Third
+        jsr Picture
         lda #0
 .g      pha
         jsr Column
@@ -1302,14 +1361,15 @@ Compose jsr BeginBlank
         adc #1
         cmp #6
         bne .g
-        lda #SKY
-        sta slot
+        ldx #SKYCORN
+        lda place
+        bne .sky
+        ldx #SKYMIST
         lda thick
-        sta src
-        lda place       ; the corn's colours are 768 bytes in
-        asl
-        adc place
-        ora #$F0
+        bne .sky
+        ldx #SKY
+.sky    stx src
+        lda #$F0
         sta src+1
         lda #8
         jsr Column
@@ -1346,28 +1406,16 @@ Compose jsr BeginBlank
         bcs .whole
         adc #24         ; the nearest: arms now, and sprites for the rest
 .whole  tay
-        lda FigMask,y
-        sta t2
         tya
         ldx #FIGS
-        jsr Third
-        ldx #0
-.c      lsr t2
-        bcc .empty
-        txa
-        pha
+        jsr Picture
+        lda #0
+.c      pha
         jsr Column
         pla
-        tax
-        bpl .on
-.empty  lda src
         clc
-        adc #96
-        sta src
-        bcc .on
-        inc src+1
-.on     inx
-        cpx #6
+        adc #1
+        cmp #6
         bne .c
 .skip   ldx t4
         dex
@@ -1378,17 +1426,14 @@ Compose jsr BeginBlank
         bcs .nodet
         lda #0
         sta mode
-        ldx #SKY
-        stx slot
-        ldx #<384       ; one square away
-        ldy #$F0+>384
+        ldx #NEAREST    ; one square away
         lda near
         cmp #3
         bcc .size
-        ldx #<576
-        ldy #$F0+>576
+        ldx #NEARER
 .size   stx src
-        sty src+1
+        lda #$F0
+        sta src+1
         lda #6
         jsr Column
         lda #7

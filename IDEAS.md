@@ -73,7 +73,7 @@ All of this now runs together in the test cartridge.
 
 ## Size
 
-The cartridge is 128K, with one 2K slice empty after the corn. The orchard, or real recordings that are longer than the stand-ins, would take it to 256K. Before that, 3E at 128K has to be tried on Michael's Harmony, UnoCart and PlusCart, with the test files in the AI Lab (`hands-on-ai-lab/tests/3e/HARDWARE.md`): forum posts disagree about what they can hold. One saving is there if it is needed: the field's 70 pictures of the ground take 48K.
+The cartridge is 64K, with 12K of it empty. The pictures are packed: 124 whole screens, and a few parts, in 17K. The sound is not, and takes 32K, so it is the place to look next if room is short. The orchard may fit in what is left; longer recordings might not. 3E still has to be tried on Michael's Harmony, UnoCart and PlusCart, with the test files in the AI Lab (`hands-on-ai-lab/tests/3e/HARDWARE.md`): forum posts disagree about what they can hold.
 
 ## Care
 

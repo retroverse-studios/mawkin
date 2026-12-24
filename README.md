@@ -14,7 +14,7 @@ So listen first. Stand in the dark for a moment, and the key clinks in the wind.
 
 Behind the farmhouse is **the corn**, the second place. It is taller than you are: you see one square ahead, there are seven scarecrows, and what walked in the field rustles here.
 
-**Status, 2026-12-24:** a test cartridge with two places, 128K, with no extra chips. The corn is new, and is in the source but not yet in the ROM on the web page or in `downloads/`. The sounds in it are stand-ins made by arithmetic, until there are real recordings.
+**Status, 2026-12-24:** a test cartridge with two places, 64K, with no extra chips. The corn is new, and is in the source but not yet in the ROM on the web page or in `downloads/`, which is the older one of 128K. The sounds in it are stand-ins made by arithmetic, until there are real recordings.
 
 ![What you can see from nine places in the field](docs/field.png)
 
@@ -39,7 +39,7 @@ It never moves while you can see it. The mist drifts in and out, and means nothi
 
 ## Use your own recordings
 
-Put a `.wav` in `sounds/` in place of one of these, with the same name, and run `make`: `step-near`, `step-mid`, `step-far`, `breath`, `rustle`, `key` (when you find it), `clink-1` to `clink-4` (the key in the wind, from beside you to far off), and `corn-near`, `corn-mid` and `corn-far` (it pushes through the corn). Anything up to a second and a half can be played, but the cartridge has only about half a second to spare at 128K. Bold, close-up sounds come out best, as the console has 16 levels of loudness and about 7,860 samples a second.
+Put a `.wav` in `sounds/` in place of one of these, with the same name, and run `make`: `step-near`, `step-mid`, `step-far`, `breath`, `rustle`, `key` (when you find it), `clink-1` to `clink-4` (the key in the wind, from beside you to far off), and `corn-near`, `corn-mid` and `corn-far` (it pushes through the corn). Anything up to a second and a half can be played, and the cartridge has room for about three seconds more than it has now. Bold, close-up sounds come out best, as the console has 16 levels of loudness and about 7,860 samples a second.
 
 ## What the test has to answer
 

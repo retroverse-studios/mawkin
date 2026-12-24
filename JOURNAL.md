@@ -72,6 +72,18 @@ What was asked, what came back, what was turned down and why, in the order it ha
 
 **Waiting on.** Michael to play the corn, before it goes on the page.
 
+## 2026-12-24: half the size
+
+**Why so big?** The corn filled the cartridge, and Michael asked why: "Why so large, is it the sound?" It was mostly the pictures. "Game seems very simple graphics so strange so large." He asked about the trick in *Pitfall!*, which builds its 255 screens from a few parts and never stores one.
+
+**What was wrong.** Every place you can stand had a finished screen of its own in the cartridge, most of it empty or the same as its neighbours. The model had also told him that 64K would mean cutting a lot of pictures or sound. That was wrong, and measuring showed it.
+
+**Packed.** Each strip of a picture is now kept once, and forty black rows are two bytes, not forty. The pictures went from about 80K to 17K and the cartridge from 128K to 64K, with 12K empty. Nothing was cut. The view is put together while the screen is black, so there was time to unpack it.
+
+**Is it the same game?** The old cartridge and the new one were shown the same 1,176 views, in both places, and all seven still pictures. Every dot matched.
+
+**A mistake on the way.** The first packed version crashed before the title. One instruction wiped the flag that says whether a strip is packed.
+
 ## 2026-12-24: a song
 
 *While I Can See You*, a dark lullaby, is on the page, with a **Listen to the song** button near the top. Generative AI models wrote the words from this project's own documents and made the music and singing, and Michael picked it by ear from three takes. It belongs to [Third Voice](https://third-voice.retroverse.studio/). It is not on the cartridge.
