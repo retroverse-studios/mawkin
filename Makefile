@@ -5,4 +5,6 @@ run: all
 # Needs node, and Picture Cart in the folder beside this one with its packages installed
 check: all
 	node test/check.mjs
-.PHONY: all run check
+.PHONY: all run check picture
+picture: all
+	node tools/field.mjs
