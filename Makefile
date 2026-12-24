@@ -8,3 +8,6 @@ check: all
 .PHONY: all run check picture
 picture: all
 	node tools/field.mjs
+# Does listening pay? Two pretend players, one who never does
+players: all
+	node test/players.mjs

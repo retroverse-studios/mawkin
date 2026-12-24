@@ -56,8 +56,10 @@ PAPER   = VIEW+9*ROWS
 
 STING   = 200           ; how long your eyes last: 400 TV frames
 BLINK   = 22            ; the shortest time they stay shut
-BEAT    = 58            ; TV frames between its steps while your eyes are shut
-SNEAK   = 125           ; and while they are open and it is out of sight
+GLOOM   = 44            ; frames of dark for each of its steps. They add up from one blink to the next
+SNEAK   = 125           ; and frames out of your sight, with your eyes open. They add up too
+HUSH    = 34            ; how long you have to stand in the dark before you hear the key. Longer than a blink
+CHIME   = 60            ; and from one clink to the next
 PACE    = 28            ; between yours
 
         SEG.U ZP
@@ -76,7 +78,9 @@ rnd     ds 2
 frame   ds 1
 sting   ds 1
 shutT   ds 1            ; how long your eyes have been shut
-beat    ds 1            ; TV frames until it moves
+beat    ds 1            ; frames until it moves, with your eyes open
+gloom   ds 1            ; and with them shut
+chime   ds 1            ; frames until the key clinks
 warn    ds 1            ; it has breathed on you
 nerve   ds 1            ; how many times running you have shut your eyes with it beside you
 moveT   ds 1            ; TV frames until you can move again
@@ -142,16 +146,62 @@ At      lda figx,x
         cmp t1
 .not    rts
 
-; A: how many steps away it is
+; X: how it sounds. Its footstep: near, not so near, far
         SUBROUTINE
-Near    lda figx+4
+StepSound
+        ldx #4
+        jsr Near
+        ldx #0
+        cmp #3
+        bcc .is
+        inx
+        cmp #6
+        bcc .is
+        inx
+.is     rts
+; The key: in reach, near, not so near, far. Clips 6 to 9
+        SUBROUTINE
+KeySound
+        ldx haskey
+        bne .none
+        ldx keyfig
+        jsr Near
+        ldx #6
+        cmp #2
+        bcc .is
+        inx
+        cmp #4
+        bcc .is
+        inx
+        cmp #6
+        bcc .is
+        inx
+.is     rts
+.none   ldx #$FF
+        rts
+; It hears you going through a pocket: two steps closer, but it won't take you while you are at it
+        SUBROUTINE
+Rummage lda #2
+        sta t4
+.again  ldx #4
+        jsr Near
+        cmp #1
+        beq .enough
+        jsr Creep
+        dec t4
+        bne .again
+.enough rts
+
+; A: how many steps away scarecrow X is
+        SUBROUTINE
+Near    lda figx,x
         sec
         sbc px
         bcs .x
         eor #$FF
         adc #1
 .x      sta t0
-        lda figy+4
+        lda figy,x
         sec
         sbc py
         bcs .y
@@ -288,6 +338,10 @@ NewGame jsr BeginBlank
         sta sting
         sta nerve
         sta needrel
+        lda #SNEAK
+        sta beat
+        lda #GLOOM+30
+        sta gloom
 .all    ldx #4
 .next   lda #60
         sta t4
@@ -514,8 +568,8 @@ Begin   lda frame       ; when you pressed fire decides the field
 Shut    lda #0
         sta shutT
         sta warn
-        lda #40
-        sta beat
+        lda #HUSH
+        sta chime
         SUBROUTINE
 ShutOn  jsr BeginBlank
         jsr Wind
@@ -528,11 +582,25 @@ ShutOn  jsr BeginBlank
 .held   jsr CanOpen
         bcs .stay
         jmp Open
-.stay   dec beat
+.stay   dec gloom
         beq .move
+        dec chime
+        beq .clink
         jsr EndBlank
         jmp ShutOn
-.move   RULES
+.clink  lda #CHIME
+        sta chime
+        RULES
+        jsr KeySound    ; X: how it sounds from here. $FF once you have it
+        lda #99
+        cpx #0
+        bpl .play
+        jsr EndBlank
+        jmp ShutOn
+.move   lda #GLOOM
+        sta gloom
+        RULES
+        ldx #4
         jsr Near        ; is it beside you?
         cmp #1
         beq .beside
@@ -540,16 +608,7 @@ ShutOn  jsr BeginBlank
         sta nerve
         sta warn
         jsr Creep
-        jsr Near
-        ldx #0          ; its footstep: near, not so near, far
-        cmp #3
-        bcc .step
-        inx
-        cmp #6
-        bcc .step
-        inx
-.step   lda #BEAT-30
-        sta beat
+        jsr StepSound
         lda #99
         bne .play
 .beside ldy nerve
@@ -560,7 +619,7 @@ ShutOn  jsr BeginBlank
         inc nerve
         inc warn
         lda #14
-        sta beat
+        sta gloom
         lda Patience,y  ; it breathes. Less of it each time you look and shut them again
         ldx #3
 .play   jsr Clip
@@ -625,8 +684,6 @@ Open    lda #0
         sta AUDV1
         sta AUDV0
         sta warn
-        lda #SNEAK
-        sta beat
         lda #46
         sta lid
         lda #12
@@ -644,6 +701,7 @@ Open    lda #0
         bne .frozen
         lda #SNEAK
         sta beat
+        ldx #4
         jsr Near
         cmp #1
         beq .frozen     ; it only takes you in the dark
@@ -711,12 +769,16 @@ Open    lda #0
         SUBROUTINE
 Search  lda #0
         sta AUDV0
+        lda t4          ; whose pocket
+        pha
         jsr BeginBlank
+        RULES
+        jsr Rummage
         ldx #4
         lda #99
         sta needrel
         jsr Clip
-        lda t4
+        pla
         cmp keyfig
         bne .no
         lda haskey
@@ -1080,6 +1142,7 @@ Compose jsr BeginBlank
         jsr Seen
         cmp #$FF
         bne .clear3
+        ldx #4
         jsr Near
         cmp #3
         bcs .clear3

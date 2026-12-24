@@ -55,7 +55,7 @@ inc.append(f"SKY = {put(art.INK + art.PAPER + art.THICK_INK + art.THICK_PAPER + 
 inc.append(f"STILLS = {put(art.title() + art.key())}")
 put(art.face() + art.won())
 
-names, room, at = ["step-near", "step-mid", "step-far", "breath", "rustle", "key"], bytearray(), []
+names, room, at = ["step-near", "step-mid", "step-far", "breath", "rustle", "key", "clink-1", "clink-2", "clink-3", "clink-4"], bytearray(), []
 packed = []
 for name in names:
     s = levels(ROOT / "sounds" / f"{name}.wav"); frames = len(s) // LOT

@@ -57,8 +57,17 @@ def jingle():
     return norm(x)
 
 
-s = step()
-sounds = {"step-near": s, "step-mid": norm(low(s, 900), .6), "step-far": norm(low(s, 350), .35), "breath": breath(), "rustle": rustle(), "key": jingle()}
+def clink():
+    """Two keys on a ring, moved by the wind."""
+    x = np.zeros(int(.5 * RATE))
+    for at, f, g in ((0, 2450, 1), (.13, 2900, .8), (.19, 2300, .5)):
+        d = .3; add(x, g * sum(a * np.sin(2 * np.pi * f * r * t(d)) for r, a in ((1, 1), (1.27, .7), (.5, .3))) * np.exp(-t(d) * 17), at)
+    return norm(x)
+
+
+s, c = step(), clink()
+sounds = {"step-near": s, "step-mid": norm(low(s, 900), .6), "step-far": norm(low(s, 350), .35), "breath": breath(), "rustle": rustle(), "key": jingle(),
+          "clink-1": c, "clink-2": norm(c, .55), "clink-3": norm(low(c, 2600), .3), "clink-4": norm(low(c, 2000), .16)}
 for name, x in sounds.items():
     wavfile.write(out / f"{name}.wav", RATE, (x * 32000).astype(np.int16))
 print("wrote", ", ".join(sounds))
