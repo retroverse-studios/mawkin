@@ -170,12 +170,12 @@ def main():
     grain(b).save(ART / "box.png")
 
     k = mist(without_moon(part("field-wide"), .672, .322, 12), .45, .3, .5).filter(ImageFilter.GaussianBlur(7))
-    k = key(k, 652, 372, 250, .7)
-    k = stand(k, "pole-1", .13, 1.40, 2.2, .0, keep=.93, light=(130, 150, 170), sink=0)
+    k = key(k, 652, 262, 215, .6)
+    k = stand(k, "pole-1", .13, 1.29, 2.2, .0, keep=.93, light=(130, 150, 170), sink=0)
     grain(k).save(ART / "key.png")
 
     n = mist(without_moon(part("field-wide"), .672, .322, 12), .45, .3, .6).resize((2016, 1152), Image.LANCZOS).crop((500, 100, 1844, 868))
-    n = stand(n, "feet", .50, 2.02, 1.96, .0, light=(120, 140, 160), sink=0, head=(.085, .205))
+    n = stand(n, "feet", .50, 2.15, 1.96, .0, light=(120, 140, 160), sink=0, head=(.085, .205))
     grain(n).save(ART / "near.png")
     print("art/box.png, art/field.png, art/key.png and art/near.png")
 
