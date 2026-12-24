@@ -1,0 +1,12 @@
+{
+  "repo": "https://github.com/retroverse-studios/mawkin",
+  "pages": [
+    { "from": "MANUAL.md", "to": "manual.html", "toc": 2, "pdf": true,
+      "description": "The manual for Mawkin, a frightening game for the Atari 2600: one sense at a time, what each sound means, the controls, and finding your way." },
+    { "from": "AI-USE.md", "to": "ai-use.html" },
+    { "from": "JOURNAL.md", "to": "journal.html" },
+    { "from": "PRIOR-ART.md", "to": "prior-art.html" },
+    { "from": "IDEAS.md", "to": "ideas.html" },
+    { "from": "art/README.md", "to": "art.html" }
+  ]
+}

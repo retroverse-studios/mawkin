@@ -46,4 +46,10 @@ What was asked, what came back, what was turned down and why, in the order it ha
 
 **The look stays.** Michael wondered about the finer dots of Wake Diver, with black round the edges, for zooming in. "I like the look at the moment... let's just keep the look we have now." It is in `IDEAS.md` for later.
 
+**Public, with a page.** Michael: "Yes public now, create a landing page." He asked for artwork made as for the other games, a manual, box art, a cartridge label, a card on the 2600 site and a trailer. He set up the web address, and asked: "We will have a play in the browser like the others, correct?" Yes. The page also has a button that turns its own lights off, and three to hear the key from near and far.
+
+**Painting scarecrows is hard.** Asked for scarecrows with blank sacks for faces, the image model painted grinning pumpkins. Asked for them on posts, it painted crucifixions and hanged men. Seen from behind, they were a person in a blue raincoat. Those were all thrown away. What worked was asking for the parts: an empty field, and scarecrows as flat black paper shapes, which can't have faces. A program puts five of them into the mist. One painted shape had come out standing on two boots with no pole. That one is the mawkin, and it is in the field on the box. The key had to be drawn by the program, as the model couldn't paint one.
+
+**The trailer.** The game's rule gave it its shape: the music stops, the screen goes black, and you hear it walk. The footage is one real game, found by trying 36 different fields until the mawkin came straight up in a line.
+
 **Waiting on.** Michael to play it with the lights off, and say whether it is scary. And recordings.

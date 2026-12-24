@@ -1,5 +1,9 @@
 # Mawkin
 
+[![Five scarecrows in a misty field at night, and a farmhouse with a light in the window](site/assets/field.jpg)](https://mawkin.retroverse.studio/)
+
+**[Play it in your browser](https://mawkin.retroverse.studio/)**, with the sound on.
+
 A small test for a frightening game on the **Atari 2600**. A mawkin is an old country word for a scarecrow.
 
 You are in a misty field at night. There are five scarecrows. Hold fire to keep your eyes open: while you can see it, it can't move. Let go and the screen goes black. Now you can hear it, and it can move.
@@ -16,7 +20,7 @@ So listen first. Stand in the dark for a moment, and the key clinks in the wind.
 
 **You need the sound on.** You get one sense at a time: eyes open, you see and are deaf; eyes shut, you hear and are blind. So nothing on the screen stands in for a sound. What you hear in the dark is how you find the key and stay alive.
 
-`make run` builds it and opens Stella. The stick is the arrow keys and fire is the space bar.
+It plays [in your browser](https://mawkin.retroverse.studio/#play), or load [`downloads/mawkin.bin`](downloads/mawkin.bin) in Stella. `make run` builds it and opens Stella. The stick is the arrow keys and fire is the space bar.
 
 | | |
 | --- | --- |
@@ -48,7 +52,12 @@ Is it scary with the lights off? One field, one scarecrow that moves, the hold-f
 | [`IDEAS.md`](IDEAS.md) | The rule, why it suits the machine, and the ideas waiting to be chosen |
 | [`PRIOR-ART.md`](PRIOR-ART.md) | The games and the television episode this learns from |
 | [`JOURNAL.md`](JOURNAL.md) | How it came about, step by step |
+| [`art/README.md`](art/README.md) | How the paintings were made |
 | [`AI-USE.md`](AI-USE.md) | Which parts generative AI models made, what Michael did, and how the work is checked |
+
+## The web page
+
+`make site` builds the cartridge and refreshes everything in `site/`: the ROM, pictures of the screen, the box, the labels and the document pages. It needs [`landing-kit`](https://github.com/retroverse-studios/landing-kit) and Picture Cart in the folders beside this one, and pandoc, ImageMagick and Chrome. The page is published when `site/` changes on `main`.
 
 ## Who made this, and how
 
@@ -56,4 +65,4 @@ I have followed the Atari 2600 scene for years and I am not an expert on this ma
 
 ## Licence
 
-Code under the MIT licence ([`LICENSE`](LICENSE)). Documents, pictures and sounds under CC BY-NC-SA 4.0 ([`LICENSE-DOCS`](LICENSE-DOCS)).
+Code under the MIT licence ([`LICENSE`](LICENSE)). Documents, pictures and sounds under CC BY-NC-SA 4.0 ([`LICENSE-DOCS`](LICENSE-DOCS)). The IM Fell English type is under the SIL Open Font License (`tools/fonts/OFL.txt`).

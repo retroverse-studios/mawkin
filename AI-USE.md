@@ -11,7 +11,10 @@ A first test cartridge, started on 2026-12-24.
 - **Design.** Proposed the hold-fire rule, the scarecrows and most of the ways to frighten. [`IDEAS.md`](IDEAS.md) marks which ideas are mine.
 - **Name.** Proposed Mawkin, among others.
 - **Code.** Wrote the 6507 assembly, the scripts that build the cartridge, and the program that tests it.
-- **Art.** Drew every picture, in a script (`tools/art.py`).
+- **Art in the game.** Drew every picture, in a script (`tools/art.py`).
+- **Paintings.** An image model painted the parts of the pictures on the box, the web page and the trailer. A program written by a model put them together. [`art/README.md`](art/README.md) has the words and the settings.
+- **Box, labels and web page.** Wrote the words, the layout and the code.
+- **Trailer.** Wrote the script, planned how the game is played in it, and made the music and the voice.
 - **Sound.** Made the stand-in sounds by arithmetic, in a script (`tools/stand_in_sounds.py`). They are not recordings.
 - **Text.** Wrote these documents and the manual.
 - **Research.** Searched for earlier games, and read the *Haunted House* manual.
@@ -24,7 +27,7 @@ I am a long-time watcher of the 2600 scene who makes things with AI. I am not an
 
 ## What AI did not make
 
-The games and the television episode this learns from, credited in [`PRIOR-ART.md`](PRIOR-ART.md), the [dasm](https://dasm-assembler.github.io/) assembler, the [6502.ts](https://github.com/6502ts/6502.ts) emulator that the tests run on, and the [Stella](https://stella-emu.github.io/) emulator. Playing recorded sound by setting the volume thousands of times a second is an old trick on this console.
+The games and the television episode this learns from, credited in [`PRIOR-ART.md`](PRIOR-ART.md), the [dasm](https://dasm-assembler.github.io/) assembler, the [6502.ts](https://github.com/6502ts/6502.ts) emulator that the tests run on, and the [Stella](https://stella-emu.github.io/) emulator. The game plays on the web page in 6502.ts too. The type on the page and the box is [IM Fell English](https://fonts.google.com/specimen/IM+Fell+English), by Igino Marini. Playing recorded sound by setting the volume thousands of times a second is an old trick on this console.
 
 ## How the work is checked
 

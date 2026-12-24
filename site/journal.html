@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Journal · Mawkin for the Atari 2600</title>
+<meta name="description" content="What was asked, what came back, what was turned down and why, in the order it happened. Newest at the bottom. Where Michael's words are in quotation marks, only spelling and slips are changed.…">
+<meta property="og:title" content="Journal">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#0a0d12">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page-journal">
+
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./">Mawkin</a>
+  <nav>
+    <a href="./#play">Play</a>
+    <a href="./#senses">The rule</a>
+    <a href="manual.html">Manual</a>
+    <a href="./#print">Box</a>
+    <a href="ai-use.html">How made</a>
+  </nav>
+</div></header>
+
+<header class="doc-head"><div class="wrap">
+  <p class="over">Mawkin, for the Atari 2600</p>
+  <h1>Journal</h1>
+  
+</div></header>
+
+<main class="wrap doc-wrap">
+  
+  <article class="doc">
+<p>What was asked, what came back, what was turned down and why, in the order it happened. Newest at the bottom. Where Michael's words are in quotation marks, only spelling and slips are changed. "The model" is the generative AI model in the session. This is the raw material for a <code>MAKING-OF.md</code> later. The full record of each session is kept on Michael's machine in <code>journal-raw/</code>, which is not in git.</p>
+<h2 id="2026-12-24-session-1-eyes-open-eyes-shut">2026-12-24, session 1: eyes open, eyes shut</h2>
+<p><strong>It began with <em>Five Nights at Freddy's</em>.</strong> Michael asked: "Do you think we could do something like that on the Atari 2600? Some sort of open space with a building." He wanted it in first person, dark, with "mist or haze or something" so things are hard to see, and recorded sound for the atmosphere. He asked whether to animate the walking, as Last Spur does, or show a series of stills, "a flash to see and make a decision from there". He suggested a bar at the top for how close the ghost is. "Please think outside the box for ways to make this feel scary."</p>
+<p><strong>The flash</strong> came partly from <em>Doctor Who</em>: the statues in <em>Blink</em>.</p>
+<p><strong>His limits.</strong> The 6507 does the processing. Cartridge size matters little. Chips of the period are allowed, but not ARM.</p>
+<p><strong>Came back.</strong> One rule: hold fire to keep your eyes open, and what you see can't move; let go, and you can hear it, and it can. Stills in place of smooth walking. A misty field with a farmhouse and five scarecrows, where you sometimes count six. The model argued against the closeness bar, because it turns fear into a number.</p>
+<p><strong>Agreed.</strong> Michael said yes to a small test. He asked for a folder under git, a journal, and five names to choose from, and asked: "Any inspiration from <em>Haunted House</em>?"</p>
+<p><strong>From <em>Haunted House</em>.</strong> The model read its manual. The match that goes out when a creature comes in may replace the bar: the mist could thicken when it is close. The rest is in <code>IDEAS.md</code>.</p>
+<p><strong>Found while looking.</strong> <em>Night Watch at Wilford's</em>, by PixRuss, is a finished <em>Five Nights at Freddy's</em> for the 2600. The model had not known of it when it answered the first question. There are also scarecrow games on itch.io with the "only moves when unseen" rule. The part not found elsewhere is shutting your eyes to hear.</p>
+<p><strong>Names offered.</strong> Stock Still, Mawkin, Five in the Field, Count Them Again, The Long Paddock. <em>Hodmedod</em>, a dialect word for a scarecrow, was dropped: there is already a visual novel of that name about scarecrows.</p>
+<p><strong>The name.</strong> "Let's go Mawkin."</p>
+<p><strong>Is it different enough?</strong> Michael asked, about <em>Five Nights at Freddy's</em> and <em>Halloween Candy Hunt</em>. The model read their pages. From the first, yes: there you sit still and watch cameras. From the second, not yet: it is also in first person, with a scarecrow that moves only when unseen. So the test was given two things that game's page does not have. You are deaf with your eyes open, and one of the scarecrows you have to go up to and search is the mawkin.</p>
+<p><strong>The first cartridge.</strong> 128K, no extra chips. Pictures 40 blocks wide, with two sprites to sharpen the nearest scarecrow. The first pictures had blobs for scarecrows and a bright blue sky; they were made taller, leaner and greyer. The first face was a grinning skull, and became a blank sack.</p>
+<p><strong>The model's mistakes.</strong> The first check of the frame timing counted no frames and passed. Counted properly, some frames were a line too long. After being caught, you could not start again, and no check had tried. Both are fixed, and there are checks for them.</p>
+<p><strong>Not real yet.</strong> The sounds are stand-ins made by arithmetic. Michael asked for recordings.</p>
+<p><strong>"Does this 'feel' unique enough game?"</strong> The model said partly. It also said that the test had a hole: a player who blinked quickly never had to listen, so the best idea went to waste. It proposed a key you find by ear, and blinks that are not safe.</p>
+<p><strong>Agreed, with a worry.</strong> "Yes, add the clinking key and make quick blinks risky.... just worried Haunted House, Freddy port and the other scarecrow game, we're not really adding anything."</p>
+<p><strong>Does listening pay?</strong> Two pretend players, 20 games each. The one who never listens got in 14 times and was caught 6. The one who listens got in 19 times and was caught once, and searched 1.3 pockets a game against 2.1.</p>
+<p><strong>The model's mistakes.</strong> It had said it knew of no other game where you see or hear but never both. A better search found <em>Close Your Eyes</em> and <em>The Midnight Walk</em>, where you shut your eyes to hear a monster. <code>PRIOR-ART.md</code> has them now, with <em>SCP – Containment Breach</em>. No part of the main rule is new. What was not found elsewhere is the parts together, with the key and the odd one out.</p>
+<p><strong>It needs sound.</strong> Michael wants the sounds to be real recordings, and decided: "Okay to say can't play without sound."</p>
+<p><strong>One sense at a time.</strong> Michael on forcing the use of sound: "On-screen signs risk taking away a sense and mixing the vision needed to see in the dark." The model agreed, and by that rule its own mist was wrong: it came up when the mawkin was close, so your eyes learned what only your ears should. Now the mist drifts in and out at random and means nothing. In a test it was up in 7 of 25 looks with the mawkin close, and 10 of 36 with it far off.</p>
+<p><strong>A manual,</strong> the first one, for the test cartridge. Michael asked for the rule to be in it and in the README, and for the project to be pushed.</p>
+<p><strong>The look stays.</strong> Michael wondered about the finer dots of Wake Diver, with black round the edges, for zooming in. "I like the look at the moment... let's just keep the look we have now." It is in <code>IDEAS.md</code> for later.</p>
+<p><strong>Public, with a page.</strong> Michael: "Yes public now, create a landing page." He asked for artwork made as for the other games, a manual, box art, a cartridge label, a card on the 2600 site and a trailer. He set up the web address, and asked: "We will have a play in the browser like the others, correct?" Yes. The page also has a button that turns its own lights off, and three to hear the key from near and far.</p>
+<p><strong>Painting scarecrows is hard.</strong> Asked for scarecrows with blank sacks for faces, the image model painted grinning pumpkins. Asked for them on posts, it painted crucifixions and hanged men. Seen from behind, they were a person in a blue raincoat. Those were all thrown away. What worked was asking for the parts: an empty field, and scarecrows as flat black paper shapes, which can't have faces. A program puts five of them into the mist. One painted shape had come out standing on two boots with no pole. That one is the mawkin, and it is in the field on the box. The key had to be drawn by the program, as the model couldn't paint one.</p>
+<p><strong>The trailer.</strong> The game's rule gave it its shape: the music stops, the screen goes black, and you hear it walk. The footage is one real game, found by trying 36 different fields until the mawkin came straight up in a line.</p>
+<p><strong>Waiting on.</strong> Michael to play it with the lights off, and say whether it is scary. And recordings.</p>
+
+  </article>
+</main>
+
+<footer><div class="wrap">
+  Mawkin is a <a href="https://2600.retroverse.studio/">RetroVerse Studios</a> cartridge for the Atari 2600, made with the help of generative AI models: <a href="ai-use.html">how</a>.
+  This page is made from <code>JOURNAL.md</code> in the <a href="https://github.com/retroverse-studios/mawkin">repository</a>.
+  Atari and Atari 2600 are trademarks of their owner, which has no part in this.
+</div></footer>
+</body>
+</html>

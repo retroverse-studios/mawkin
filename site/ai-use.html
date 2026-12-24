@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How AI was used to make Mawkin · Mawkin for the Atari 2600</title>
+<meta name="description" content="Some people in the Atari 2600 scene would rather not play or support games made with AI. This page is here so they can decide with the facts in front of them. It will be updated as the game is built.">
+<meta property="og:title" content="How AI was used to make Mawkin">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#0a0d12">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page-ai-use">
+
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./">Mawkin</a>
+  <nav>
+    <a href="./#play">Play</a>
+    <a href="./#senses">The rule</a>
+    <a href="manual.html">Manual</a>
+    <a href="./#print">Box</a>
+    <a href="ai-use.html">How made</a>
+  </nav>
+</div></header>
+
+<header class="doc-head"><div class="wrap">
+  <p class="over">Mawkin, for the Atari 2600</p>
+  <h1>How AI was used to make Mawkin</h1>
+  
+</div></header>
+
+<main class="wrap doc-wrap">
+  
+  <article class="doc">
+<p>Some people in the Atari 2600 scene would rather not play or support games made with AI. This page is here so they can decide with the facts in front of them. It will be updated as the game is built.</p>
+<h2 id="where-the-project-is">Where the project is</h2>
+<p>A first test cartridge, started on 2026-12-24.</p>
+<h2 id="what-generative-ai-models-did">What generative AI models did</h2>
+<ul>
+<li><strong>Design.</strong> Proposed the hold-fire rule, the scarecrows and most of the ways to frighten. <a href="ideas.html"><code>IDEAS.md</code></a> marks which ideas are mine.</li>
+<li><strong>Name.</strong> Proposed Mawkin, among others.</li>
+<li><strong>Code.</strong> Wrote the 6507 assembly, the scripts that build the cartridge, and the program that tests it.</li>
+<li><strong>Art in the game.</strong> Drew every picture, in a script (<code>tools/art.py</code>).</li>
+<li><strong>Paintings.</strong> An image model painted the parts of the pictures on the box, the web page and the trailer. A program written by a model put them together. <a href="art.html"><code>art/README.md</code></a> has the words and the settings.</li>
+<li><strong>Box, labels and web page.</strong> Wrote the words, the layout and the code.</li>
+<li><strong>Trailer.</strong> Wrote the script, planned how the game is played in it, and made the music and the voice.</li>
+<li><strong>Sound.</strong> Made the stand-in sounds by arithmetic, in a script (<code>tools/stand_in_sounds.py</code>). They are not recordings.</li>
+<li><strong>Text.</strong> Wrote these documents and the manual.</li>
+<li><strong>Research.</strong> Searched for earlier games, and read the <em>Haunted House</em> manual.</li>
+</ul>
+<h2 id="what-i-did">What I did</h2>
+<p>I brought the idea: a frightening first-person game for the 2600, after <em>Five Nights at Freddy's</em> and the <em>Doctor Who</em> episode <em>Blink</em>, with darkness and mist, recorded sound, and scenes seen in flashes. I asked that the 6507 do the work, with no ARM chip. I agreed to the scarecrow field as the first test, pointed to <em>Haunted House</em>, chose the name, and asked whether it was different enough from the games it resembles. I decided that it needs the sound on, with no signs on the screen in its place.</p>
+<p>I am a long-time watcher of the 2600 scene who makes things with AI. I am not an expert on this machine. The people credited in <a href="prior-art.html"><code>PRIOR-ART.md</code></a> are.</p>
+<h2 id="what-ai-did-not-make">What AI did not make</h2>
+<p>The games and the television episode this learns from, credited in <a href="prior-art.html"><code>PRIOR-ART.md</code></a>, the <a href="https://dasm-assembler.github.io/">dasm</a> assembler, the <a href="https://github.com/6502ts/6502.ts">6502.ts</a> emulator that the tests run on, and the <a href="https://stella-emu.github.io/">Stella</a> emulator. The game plays on the web page in 6502.ts too. The type on the page and the box is <a href="https://fonts.google.com/specimen/IM+Fell+English">IM Fell English</a>, by Igino Marini. Playing recorded sound by setting the volume thousands of times a second is an old trick on this console.</p>
+<h2 id="how-the-work-is-checked">How the work is checked</h2>
+<p>I will play the cartridge in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. I also have an UnoCart and a Wi-Fi cartridge and plan to test on those. I check the work by playing it. I do not review the code line by line; the automated checks below do that job.</p>
+<p><code>make check</code> plays the cartridge with no window for about 90,000 TV frames. It checks that every frame has 262 lines, that the mawkin never moves in plain sight, that recorded samples are exactly two lines apart, that the mist gives nothing away, that the fields are fair, that the game can be won, and that you can play again afterwards. <code>make players</code> plays it as two pretend players, to see whether listening for the key pays.</p>
+<p>Mistakes may remain. If you find one, please <a href="https://github.com/retroverse-studios/mawkin/issues">open an issue</a> or send a pull request.</p>
+<h2 id="the-project-history">The project history</h2>
+<p>Commits made with a model's help carry a co-author line. Treat the whole project as made with AI help.</p>
+<p>More of this kind of work is at <a href="https://2600.retroverse.studio/">2600.retroverse.studio</a> and <a href="https://worlds.retroverse.studio/">worlds.retroverse.studio</a>, and the way of working is the subject of the book <a href="https://michael-borck.github.io/design-the-game-direct-ai/"><em>Design the Game, Direct the AI</em></a>.</p>
+
+  </article>
+</main>
+
+<footer><div class="wrap">
+  Mawkin is a <a href="https://2600.retroverse.studio/">RetroVerse Studios</a> cartridge for the Atari 2600, made with the help of generative AI models: <a href="ai-use.html">how</a>.
+  This page is made from <code>AI-USE.md</code> in the <a href="https://github.com/retroverse-studios/mawkin">repository</a>.
+  Atari and Atari 2600 are trademarks of their owner, which has no part in this.
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mawkin: a frightening game for the Atari 2600</title>
+<meta name="description" content="Eyes open, you can see. Eyes shut, you can hear. Five scarecrows, one key, and one of them isn't a scarecrow. A frightening game for the Atari 2600, playable in your browser.">
+<meta property="og:title" content="Mawkin, for the Atari 2600">
+<meta property="og:description" content="Eyes open, you can see. Eyes shut, you can hear. Five scarecrows, one key, and one of them isn't a scarecrow.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mawkin.retroverse.studio/">
+<meta property="og:image" content="https://mawkin.retroverse.studio/assets/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://mawkin.retroverse.studio/">
+<meta name="theme-color" content="#0a0d12">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fell.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./">Mawkin</a>
+  <nav>
+    <a href="#play">Play</a>
+    <a href="#senses">The rule</a>
+    <a href="manual.html">Manual</a>
+    <a href="#print">Box</a>
+    <a href="ai-use.html">How made</a>
+  </nav>
+</div></header>
+
+<main>
+<div class="hero">
+  <img class="scene" src="assets/field.jpg" width="1316" height="740" alt="Painting: five scarecrows in hats and ragged coats stand in a misty ploughed field at night. Four are on poles. A farmhouse has a light in its window">
+  <div class="wrap">
+    <h1>Mawkin</h1>
+    <p class="means"><i>n.</i> an old country word for a scarecrow</p>
+    <p class="lede">There are five scarecrows in the field. One of them has the key to the house in its pocket. One of them isn't a scarecrow.</p>
+    <div class="buttons">
+      <a class="btn go" href="#play">Play in your browser</a>
+      <a class="btn" href="mawkin.bin" download>Download the ROM</a>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+<section id="senses">
+  <h2>You get one sense at a time</h2>
+  <p class="sub">So you need the sound on. Nothing on the screen will tell you what your ears should.</p>
+  <div class="senses">
+    <figure>
+      <img class="see" src="img/far.png" width="640" height="424" alt="The game with eyes open: black scarecrows against bands of grey mist, under a dark blue sky">
+      <figcaption><b>Hold fire: your eyes are open</b>You can see the field. While you can see it, it can't move. All you can hear is your own heart.</figcaption>
+    </figure>
+    <figure>
+      <div class="hear">
+        <p>The key, moving in the wind</p>
+        <button class="btn" type="button" data-hear="clink-1">Beside you</button>
+        <button class="btn" type="button" data-hear="clink-3">Across the field</button>
+        <button class="btn" type="button" data-hear="clink-4">Far off</button>
+      </div>
+      <figcaption><b>Let go: your eyes are shut</b>You can hear the wind, the key, and footsteps. And now it can move.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="play">
+  <h2>Turn off the lights</h2>
+  <p class="sub">This is the first test cartridge, running in a 2600 emulator in your browser. Headphones help.</p>
+  <div class="player">
+    <div class="dark" id="dark">
+      <div class="screen" id="screen" tabindex="0" aria-label="The cartridge's screen. Click it, then use the arrow keys and Space.">
+        <canvas id="tv"></canvas>
+        <div class="cover" id="cover">
+          <button class="btn go" id="power" type="button">Switch on, with sound</button>
+          <span class="small" id="status" role="status"></span>
+        </div>
+      </div>
+      <div class="pad" id="pad" aria-hidden="true">
+        <div class="pad-stick"><i></i><i></i><i></i><i></i></div>
+        <div class="pad-fire">HOLD<br>TO SEE</div>
+      </div>
+      <p class="keys small touch">Hold the red button to open your eyes, and steer with your other thumb.</p>
+      <p class="keys small mouse">Hold Space to open your eyes, and use the arrow keys to turn and walk. A gamepad works too.</p>
+      <button class="btn on" id="light" type="button">Lights on</button>
+    </div>
+    <div>
+      <h3>Controls</h3>
+      <table class="controls">
+        <tr><td>Hold fire</td><td>Eyes open, for about six seconds at most</td></tr>
+        <tr><td>Let go</td><td>Eyes shut. Listen</td></tr>
+        <tr><td>Left, right</td><td>Turn, with your eyes open</td></tr>
+        <tr><td>Up</td><td>A step forward. Against a scarecrow, go through its pockets. At the door, go in if you have the key</td></tr>
+        <tr><td>Down</td><td>A step back, still looking ahead</td></tr>
+        <tr><td>RESET</td><td>Back to the title</td></tr>
+      </table>
+      <div class="switches" role="group" aria-label="Lights and console switches">
+        <button class="btn" id="lights" type="button">Lights off</button>
+        <button class="btn" id="reset" type="button" disabled>RESET</button>
+      </div>
+      <p class="small">The ROM is a 128K cartridge of type 3E, with no extra chips. It plays in Stella, where F2 is RESET. <a href="manual.html">The manual</a> has the rest.</p>
+    </div>
+  </div>
+</section>
+
+<section id="field">
+  <h2>Count them, and remember where they stand</h2>
+  <p class="sub">The one that has moved is not a scarecrow.</p>
+  <div class="three">
+    <figure><img src="img/church.png" width="640" height="424" loading="lazy" alt="A scarecrow in front of a fence, with a church on the skyline"><figcaption><b>Find your way</b>The house is north, the church is east, the telegraph poles are south, and west is a dead tree.</figcaption></figure>
+    <figure><img src="img/beside.png" width="640" height="424" loading="lazy" alt="A scarecrow close up, in a hat and a ragged coat, arms out, with two pale eyes"><figcaption><b>Go through its pockets</b>You have to look away to do it, and something hears you.</figcaption></figure>
+    <figure><img src="img/mist.png" width="640" height="424" loading="lazy" alt="The field in mist: everything is grey, and only the nearest shapes show"><figcaption><b>Mind the mist</b>It comes and goes, and halves how far you can see. It means nothing.</figcaption></figure>
+  </div>
+</section>
+
+<section id="print">
+  <h2>Box and labels</h2>
+  <p class="sub">To print at full size, with cut marks on the labels. There is a <a href="manual.pdf">manual to print</a> too.</p>
+  <div class="print">
+    <div><img src="print/box-front-small.jpg" width="600" height="800" loading="lazy" alt="The front of the box: a tall faceless scarecrow in a battered hat, with four more in the mist behind it">The front. <a href="print/mawkin-box.pdf">Front and back (PDF)</a></div>
+    <div><img src="print/box-back-small.jpg" width="600" height="800" loading="lazy" alt="The back of the box, with four pictures of the screen">The back</div>
+    <div><img src="print/label-front-small.jpg" width="600" height="724" loading="lazy" alt="The cartridge label">The labels, on <a href="print/mawkin-labels-letter.pdf">Letter (PDF)</a> or <a href="print/mawkin-labels-a4.pdf">A4 (PDF)</a></div>
+  </div>
+</section>
+
+<section id="made">
+  <h2>Who made this, and how</h2>
+  <div class="prose">
+    <p>The idea is Michael Borck's, and he chose what the game is. Generative AI models wrote the code, the manual and this page, painted the pictures, and made the sounds, which are stand-ins until there are real recordings. <a href="ai-use.html">How AI was used</a> says which parts, and how the work is checked. <a href="journal.html">The journal</a> tells how it came about.</p>
+    <p>It learns from <i>Haunted House</i>, <i>Five Nights at Freddy's</i>, the <i>Doctor Who</i> episode <i>Blink</i> and several games about not looking away. <a href="prior-art.html">What it learns from</a> credits the people who made them. The code is on <a href="https://github.com/retroverse-studios/mawkin">GitHub</a>, and there is more 2600 work at <a href="https://2600.retroverse.studio/">2600.retroverse.studio</a>.</p>
+  </div>
+</section>
+</div>
+</main>
+
+<footer><div class="wrap">
+  Mawkin is a <a href="https://2600.retroverse.studio/">RetroVerse Studios</a> cartridge for the Atari 2600, made with the help of generative AI models: <a href="ai-use.html">how</a>.
+  The type is <a href="assets/fell-licence.txt">IM Fell English</a>, by Igino Marini.
+  Atari and Atari 2600 are trademarks of their owner, which has no part in this.
+</div></footer>
+
+<script src="player/player.js"></script>
+<script src="pad.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+
+  // The key in the wind, near and far
+  var clip = null;
+  document.querySelectorAll('[data-hear]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (clip) clip.pause();
+      clip = new Audio('sounds/' + b.dataset.hear + '.mp3');
+      clip.play().catch(function () {});
+    });
+  });
+
+  var screen = $('screen'), cover = $('cover'), power = $('power'), note = $('status'), reset = $('reset');
+  if (!window.MawkinPlayer) {
+    power.disabled = true;
+    note.textContent = 'The player did not load. Reload the page to try again.';
+    return;
+  }
+  var player = window.MawkinPlayer.mount({ canvas: $('tv'), rom: 'mawkin.bin', worker: 'player/worker.js', keys: screen });
+  window.MawkinPad.mount(screen, $('pad'));
+  function back() { screen.focus({ preventScroll: true }); }
+  power.addEventListener('click', function () {
+    power.disabled = true;
+    note.textContent = 'Loading...';
+    player.start().then(function () {
+      cover.hidden = true;
+      reset.disabled = false;
+      back();
+    }).catch(function (e) {
+      power.disabled = false;
+      note.textContent = 'The emulator could not start: ' + e.message;
+    });
+  });
+
+  // Lights off: nothing on the page but the game
+  function lights(off) {
+    document.body.classList.toggle('lights-off', off);
+    player.resize();
+    if (cover.hidden) back(); else (off ? power : $('lights')).focus({ preventScroll: true });
+  }
+  $('lights').addEventListener('click', function () { lights(true); });
+  $('light').addEventListener('click', function () { lights(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('lights-off')) lights(false); });
+
+  // RESET is held while the button is down, and for a tenth of a second at least.
+  var since = 0, isDown = false;
+  function down(e) { e.preventDefault(); if (!isDown) { isDown = true; since = Date.now(); player.reset(true); } }
+  function up() {
+    if (!isDown) return;
+    isDown = false;
+    setTimeout(function () { player.reset(false); }, Math.max(0, 100 - (Date.now() - since)));
+    back();
+  }
+  reset.addEventListener('pointerdown', down);
+  reset.addEventListener('pointerup', up);
+  reset.addEventListener('pointerleave', up);
+  reset.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') down(e); });
+  reset.addEventListener('keyup', up);
+  screen.addEventListener('keydown', function (e) {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].indexOf(e.key) !== -1 && e.target === screen) e.preventDefault();
+  });
+  window.addEventListener('resize', function () { player.resize(); });
+})();
+</script>
+</body>
+</html>

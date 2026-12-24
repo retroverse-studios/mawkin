@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The art · Mawkin for the Atari 2600</title>
+<meta name="description" content="Every painting here was put together from parts by tools/compose_art.py. An image model can paint an empty field, and it can paint a scarecrow as a flat black shape. Asked for both at once it…">
+<meta property="og:title" content="The art">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#0a0d12">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page-art">
+
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./">Mawkin</a>
+  <nav>
+    <a href="./#play">Play</a>
+    <a href="./#senses">The rule</a>
+    <a href="manual.html">Manual</a>
+    <a href="./#print">Box</a>
+    <a href="ai-use.html">How made</a>
+  </nav>
+</div></header>
+
+<header class="doc-head"><div class="wrap">
+  <p class="over">Mawkin, for the Atari 2600</p>
+  <h1>The art</h1>
+  
+</div></header>
+
+<main class="wrap doc-wrap">
+  
+  <article class="doc">
+<p>Every painting here was put together from parts by <a href="https://github.com/retroverse-studios/mawkin/blob/main/tools/compose_art.py"><code>tools/compose_art.py</code></a>. An image model can paint an empty field, and it can paint a scarecrow as a flat black shape. Asked for both at once it painted pumpkin heads, a man in a blue raincoat and, once, a row of crucifixions, and it never painted five of anything. So the parts were painted one at a time, and a program set the five into the mist. It also blacked out the one face that showed.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>box.png</code></td>
+<td>The box and the labels</td>
+</tr>
+<tr>
+<td><code>field.png</code></td>
+<td>The top of the web page, and the first picture in the trailer</td>
+</tr>
+<tr>
+<td><code>key.png</code></td>
+<td>The trailer. The key is drawn by the program, because the image model could not paint one</td>
+</tr>
+<tr>
+<td><code>near.png</code></td>
+<td>The trailer</td>
+</tr>
+</tbody>
+</table>
+<p>Four of the five are on poles. In <code>box.png</code> and <code>field.png</code>, one is standing on its own feet.</p>
+<p><code>python3 tools/compose_art.py</code> makes them again. <code>python3 tools/compose_print.py site/print</code> makes the box and the labels, and sets all the lettering, because image models cannot spell. The lettering is <a href="https://fonts.google.com/specimen/IM+Fell+English">IM Fell English</a> by Igino Marini, under the licence in <code>tools/fonts/OFL.txt</code>.</p>
+<h2 id="the-parts">The parts</h2>
+<p>Painted by <code>juggernautXL_v9</code> through <a href="https://github.com/michael-borck/limn"><code>limn</code></a>.</p>
+<table>
+<thead>
+<tr>
+<th>File in <code>parts/</code></th>
+<th>Size</th>
+<th>Seed</th>
+<th>Words</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pole-1</code>, <code>pole-2</code>, <code>pole-4</code>, <code>pole-5</code></td>
+<td>896 by 1152</td>
+<td>1, 2, 4, 5</td>
+<td>Solid flat black silhouette of a scarecrow, arms stretched straight out to the sides, ragged torn sleeves hanging, battered wide-brimmed hat, long tattered coat with a torn hem, standing on one thin wooden pole, whole figure from hat to the foot of the pole, centred on a plain white background, black paper cut-out, no details inside the shape.</td>
+</tr>
+<tr>
+<td><code>feet</code></td>
+<td>896 by 1152</td>
+<td>1</td>
+<td>Solid flat black silhouette of a tall thin man in a battered wide-brimmed hat and a long tattered coat with torn hem and ragged sleeves, arms held out stiffly to the sides like a scarecrow, standing on two legs, whole figure from hat to boots, front view, centred on a plain white background, black paper cut-out, no details inside the shape.</td>
+</tr>
+<tr>
+<td><code>field-tall</code></td>
+<td>896 by 1152</td>
+<td>3</td>
+<td>An empty ploughed field at night, furrows running away from the viewer, thick pale mist lying on the ground, a small dark farmhouse with one lit window far away on the horizon, heavy dark sky, cold moonlight, nobody there. Painted 1980s video game box art, gouache on board, dramatic cinematic light, nearly dark, muted grey and blue, tall view, no people, no text, no letters, no logos.</td>
+</tr>
+<tr>
+<td><code>field-wide</code></td>
+<td>1344 by 768</td>
+<td>1</td>
+<td>Five scarecrows in battered hats and long ragged coats stand far apart in a wide misty field at night, a dark farmhouse with one small lit window on the horizon, pale blue mist lying low over ploughed furrows, cold moonlight. Painted 1980s video game box art, gouache on board, dramatic cinematic light, rich colour, wide view, no text, no letters, no logos.</td>
+</tr>
+</tbody>
+</table>
+<p>The words for <code>field-wide</code> asked for five scarecrows. That one came back with none, which was what was needed.</p>
+<p>The pictures of the screen are taken from the running cartridge by <a href="https://github.com/retroverse-studios/mawkin/blob/main/tools/shots.mjs"><code>tools/shots.mjs</code></a>.</p>
+
+  </article>
+</main>
+
+<footer><div class="wrap">
+  Mawkin is a <a href="https://2600.retroverse.studio/">RetroVerse Studios</a> cartridge for the Atari 2600, made with the help of generative AI models: <a href="ai-use.html">how</a>.
+  This page is made from <code>art/README.md</code> in the <a href="https://github.com/retroverse-studios/mawkin">repository</a>.
+  Atari and Atari 2600 are trademarks of their owner, which has no part in this.
+</div></footer>
+</body>
+</html>
