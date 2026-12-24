@@ -25,6 +25,10 @@ I brought the idea: a frightening first-person game for the 2600, after *Five Ni
 
 I am a long-time watcher of the 2600 scene who makes things with AI. I am not an expert on this machine. The people credited in [`PRIOR-ART.md`](PRIOR-ART.md) are.
 
+## The song
+
+*While I Can See You*, the song on the game's page, is not in the cartridge. Generative AI models wrote its words, from the game's manual and README, and made its music and singing. Michael Borck picked it by ear from three takes. [How the song was made](https://third-voice.retroverse.studio/making-of.html) is told in the Third Voice project, which keeps a song for each game.
+
 ## What AI did not make
 
 The games and the television episode this learns from, credited in [`PRIOR-ART.md`](PRIOR-ART.md), the [dasm](https://dasm-assembler.github.io/) assembler, the [6502.ts](https://github.com/6502ts/6502.ts) emulator that the tests run on, and the [Stella](https://stella-emu.github.io/) emulator. The game plays on the web page in 6502.ts too. The type on the page and the box is [IM Fell English](https://fonts.google.com/specimen/IM+Fell+English), by Igino Marini. Playing recorded sound by setting the volume thousands of times a second is an old trick on this console.

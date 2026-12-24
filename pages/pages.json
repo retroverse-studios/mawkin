@@ -7,6 +7,7 @@
     { "from": "JOURNAL.md", "to": "journal.html" },
     { "from": "PRIOR-ART.md", "to": "prior-art.html" },
     { "from": "IDEAS.md", "to": "ideas.html" },
-    { "from": "art/README.md", "to": "art.html" }
+    { "from": "art/README.md", "to": "art.html" },
+    { "from": "LYRICS.md", "to": "lyrics.html" }
   ]
 }

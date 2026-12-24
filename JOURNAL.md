@@ -53,3 +53,7 @@ What was asked, what came back, what was turned down and why, in the order it ha
 **The trailer.** The game's rule gave it its shape: the music stops, the screen goes black, and you hear it walk. The footage is one real game, found by trying 36 different fields until the mawkin came straight up in a line. Michael watched it, said "looks good", and it went on the page.
 
 **Waiting on.** Michael to play it with the lights off, and say whether it is scary. And recordings.
+
+## 2026-12-24: a song
+
+*While I Can See You*, a dark lullaby, is on the page, with a **Listen to the song** button near the top. Generative AI models wrote the words from this project's own documents and made the music and singing, and Michael picked it by ear from three takes. It belongs to [Third Voice](https://third-voice.retroverse.studio/). It is not on the cartridge.
